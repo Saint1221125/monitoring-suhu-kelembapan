@@ -66,10 +66,6 @@
     max-width: 1600px;
     margin: 0 auto;
   }
-  @media (max-width: 899px) {
-    .app { grid-template-columns: 1fr; }
-    .side { position: static; }
-  }
 
   .card {
     background: var(--card);
@@ -77,13 +73,15 @@
     border-radius: 10px;
     box-shadow: var(--shadow);
   }
-  .side { background: var(--side-bg); }
+  .side { background: var(--side-bg); overflow: hidden; }
+  @media (min-width: 900px) {
+    .side { position: sticky; top: 14px; }
+  }
   .topbar { background: var(--topbar-bg); border-color: #b7dfc5; }
   .banner { background: var(--banner-bg); border-color: #c6e6d1; }
   .board { border-top: 3px solid var(--brand); }
 
   /* ---------- sidebar ---------- */
-  .side { position: sticky; top: 14px; overflow: hidden; }
   .brand {
     background: linear-gradient(135deg, var(--brand), var(--brand-2));
     color: #fff;
@@ -151,12 +149,13 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
     padding: 12px 16px;
     margin-bottom: 14px;
   }
   .topbar h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: -.015em; margin: 0; }
-  .topbar .right { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .82rem; }
+  .topbar .right { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .82rem; }
   button, select {
     font: inherit;
     color: var(--text);
@@ -204,6 +203,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 10px;
   }
@@ -294,14 +294,14 @@
 
   .charts { display: grid; gap: 14px; }
   .chart-card { padding: 14px 18px 12px; }
-  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); font-weight: 500; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); font-weight: 500; }
   .legend i, .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
   .chart { position: relative; }
   .chart svg { display: block; width: 100%; }
   .axis { font-size: 10.5px; fill: var(--muted); font-weight: 500; }
   .grid-line { stroke: var(--line); stroke-width: 1; }
   .vline { stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 3 3; }
-  .empty { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .84rem; }
+  .empty { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 12px; color: var(--muted); font-size: .84rem; }
   .tip {
     position: absolute;
     top: 8px;
@@ -319,6 +319,34 @@
   .tip-t { color: var(--muted); font-weight: 500; margin-bottom: 5px; }
   .tip div.r { display: flex; justify-content: space-between; gap: 14px; padding: 1px 0; }
   .tip b { font-weight: 600; }
+
+  /* ---------- mobile responsive ---------- */
+  @media (max-width: 899px) {
+    .app { grid-template-columns: 1fr; padding: 10px; gap: 12px; }
+    .side { position: static; }
+    .side-body { padding: 14px; }
+    .side-divider { margin: 12px 0; }
+    .side-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .side-list button {
+      width: auto;
+      margin: 0;
+      padding: 6px 10px;
+      font-size: .8rem;
+      background: var(--card);
+      border-color: var(--line);
+    }
+    .board { padding: 14px; }
+    .gauges { gap: 8px; }
+    .g-label { font-size: .78rem; }
+    .chart-card { padding: 14px; }
+    .chart-card .card-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .range-label { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -597,7 +625,6 @@ function downloadExcel() {
 
     XLSX.writeFile(wb, `${baseName}.xlsx`);
   } else {
-    // Fallback CSV jika library SheetJS belum termuat
     const headers = Object.keys(cleanDetails[0]);
     const csv = [
       headers.join(","),
@@ -762,7 +789,7 @@ function renderChart(key) {
   const el = $("chart-" + key);
   if (!el) return;
   const cfg = CONFIG.metrics[key];
-  const W = Math.max(320, el.clientWidth), H = 230;
+  const W = Math.max(300, el.clientWidth), H = 230;
   const m = { l: 44, r: 14, t: 10, b: 26 };
   const t1 = Date.now(), t0 = t1 - state.rangeH * 3600e3;
   const GAP = CONFIG.offlineAfterMs;
@@ -830,7 +857,7 @@ function renderChart(key) {
   s += `<line class="vline" y1="${m.t}" y2="${H - m.b}" x1="0" x2="0" style="display:none"/></svg><div class="tip"></div>`;
   el.innerHTML = s;
 
-  // tooltip saat hover
+  // tooltip saat hover / sentuh
   const svg = el.querySelector("svg"), tip = el.querySelector(".tip"), vl = el.querySelector(".vline");
   const hide = () => { tip.style.display = "none"; vl.style.display = "none"; };
   svg.addEventListener("pointerleave", hide);
