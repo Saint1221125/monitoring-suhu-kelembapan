@@ -4,122 +4,288 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenhouse Kentang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #eef1f5;
+    --bg: #f1f5f9;
     --card: #ffffff;
-    --text: #1f2a37;
-    --muted: #6b7686;
-    --line: #e6eaf0;
-    --brand: #12868a;
-    --ok: #3d8b5a;
-    --warn: #d9a02b;
-    --warn-text: #a8710a;
-    --bad: #d0463b;
-    --off: #a9b2be;
-    --needle: #26324a;
-    --shadow: 0 1px 3px rgba(20, 40, 60, .08);
+    --text: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --brand: #0f766e;
+    --brand-2: #0d9488;
+    --brand-soft: #f0fdfa;
+    --brand-border: #99f6e4;
+    --temp: #ea580c;
+    --hum: #0284c7;
+    --ok: #16a34a;
+    --warn: #d97706;
+    --warn-text: #b45309;
+    --bad: #dc2626;
+    --off: #94a3b8;
+    --needle: #1e293b;
+    --shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
     color-scheme: light;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 13.5px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
   }
+
+  /* ---------- icons ---------- */
+  .ico {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    display: inline-block;
+    vertical-align: -2.5px;
+  }
+  .ico-temp { color: var(--temp); }
+  .ico-hum { color: var(--hum); }
 
   /* ---------- layout ---------- */
   .app {
-    display: grid; grid-template-columns: 230px minmax(0, 1fr);
-    gap: 16px; padding: 12px; align-items: start; max-width: 1600px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: 245px minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px;
+    align-items: start;
+    max-width: 1600px;
+    margin: 0 auto;
   }
-  @media (max-width: 899px) { .app { grid-template-columns: 1fr; } .side-body { display: none; } }
+  @media (max-width: 899px) {
+    .app { grid-template-columns: 1fr; }
+    .side { position: static; }
+  }
 
-  .card { background: var(--card); border-radius: 8px; box-shadow: var(--shadow); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+  }
 
   /* ---------- sidebar ---------- */
-  .side { position: sticky; top: 12px; overflow: hidden; }
-  @media (max-width: 899px) { .side { position: static; } }
-  .brand { background: var(--brand); color: #fff; padding: 16px; }
-  .brand b { display: block; font-size: 1.05rem; font-weight: 600; }
-  .brand span { font-size: .8rem; opacity: .85; }
-  .side-body { padding: 14px 16px 16px; }
-  .side-title { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
-  .side-list { list-style: none; margin: 0 0 16px; padding: 0; }
-  .side-list button {
-    display: flex; align-items: center; gap: 10px; width: calc(100% + 20px); padding: 7px 10px; margin: 0 -10px;
-    border: 0; border-radius: 6px; background: transparent; color: var(--text); text-align: left;
+  .side { position: sticky; top: 14px; overflow: hidden; }
+  .brand {
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    color: #fff;
+    padding: 16px 18px;
   }
-  .side-list button:hover { background: #f2f5f8; }
-  .side-list button.active { background: #e6f2f2; font-weight: 600; }
-  .side-hint { font-size: .75rem; color: var(--muted); margin: -8px 0 16px; }
-  .board.focus { box-shadow: 0 0 0 2px var(--brand); }
+  .brand b { display: block; font-size: 1.05rem; font-weight: 700; letter-spacing: -.015em; }
+  .brand span { font-size: .78rem; opacity: .9; }
+  .side-body { padding: 16px 18px 18px; }
+  .side-title {
+    font-size: .68rem;
+    font-weight: 600;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 6px;
+  }
+  .side-divider {
+    height: 1px;
+    background: var(--line);
+    margin: 14px 0;
+  }
+  .side-list { list-style: none; margin: 0 0 10px; padding: 0; }
+  .side-list button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: calc(100% + 16px);
+    padding: 7px 10px;
+    margin: 1px -8px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text);
+    font-size: .84rem;
+    font-weight: 500;
+    text-align: left;
+    transition: background .15s, border-color .15s;
+  }
+  .side-list button:hover { background: #f8fafc; }
+  .side-list button.active {
+    background: var(--brand-soft);
+    border-color: var(--brand-border);
+    color: var(--brand);
+    font-weight: 600;
+  }
+  .side-hint { font-size: .72rem; color: var(--muted); margin: 0 0 2px; }
+  .board.focus { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(15, 118, 110, .2); }
   .legend span { transition: opacity .15s; }
-  .side-stat { display: flex; justify-content: space-between; padding: 4px 0; color: var(--muted); }
+  .side-stat {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: .82rem;
+    color: var(--muted);
+  }
   .side-stat b { color: var(--text); font-weight: 600; }
 
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--off); flex: none; display: inline-block; }
-  .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+  .dot.ok { background: var(--ok); }
+  .dot.warn { background: var(--warn); }
+  .dot.bad { background: var(--bad); }
 
   /* ---------- topbar & banner ---------- */
-  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 16px; }
-  .topbar h1 { font-size: 1.05rem; font-weight: 600; margin: 0; }
-  .topbar .right { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .85rem; }
-  button {
-    font: inherit; color: var(--text); background: var(--card);
-    border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer;
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
   }
-  button:hover { background: #f2f5f8; }
-  .banner { display: flex; gap: 10px; align-items: baseline; padding: 12px 16px; margin-bottom: 16px; }
-  .banner .dot { transform: translateY(-1px); }
-  .err { color: var(--bad); margin: 0 0 12px; font-size: .85rem; }
+  .topbar h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: -.015em; margin: 0; }
+  .topbar .right { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .82rem; }
+  button, select {
+    font: inherit;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  button:hover, select:hover { background: #f8fafc; border-color: #cbd5e1; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .banner {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 11px 16px;
+    margin-bottom: 14px;
+    font-size: .84rem;
+  }
+  .err { color: var(--bad); margin: 0 0 12px; font-size: .84rem; }
 
   /* ---------- board cards ---------- */
-  .boards { display: grid; gap: 16px; grid-template-columns: 1fr; margin-bottom: 24px; }
-  @media (min-width: 1100px) { .boards { grid-template-columns: 1fr 1fr; } }
-  .board { padding: 14px 16px 16px; }
-  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
-  .card-title { font-weight: 600; }
-  .state { color: var(--muted); font-size: .8rem; display: flex; align-items: center; gap: 6px; }
-  .gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .boards { display: grid; gap: 14px; grid-template-columns: 1fr; margin-bottom: 24px; }
+  @media (min-width: 1050px) { .boards { grid-template-columns: 1fr 1fr; } }
+  .board { padding: 14px 18px 18px; transition: border-color .15s, box-shadow .15s; }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .card-title { font-weight: 600; font-size: .92rem; display: flex; align-items: center; gap: 6px; }
+  .state { color: var(--muted); font-size: .78rem; display: flex; align-items: center; gap: 6px; }
+  .gauges {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    max-width: 440px;
+    margin: 0 auto;
+  }
   .g { text-align: center; min-width: 0; }
-  .gauge { width: 100%; max-width: 190px; height: auto; display: block; margin: 0 auto; }
-  .z { fill: none; stroke-width: 9; }
-  .z-ok { stroke: var(--ok); } .z-warn { stroke: var(--warn); } .z-bad { stroke: var(--bad); } .z-off { stroke: #dde2e9; }
+  .gauge { width: 100%; max-width: 185px; height: auto; display: block; margin: 0 auto; }
+  .z { fill: none; stroke-width: 9.5; stroke-linecap: butt; }
+  .z-ok { stroke: var(--ok); }
+  .z-warn { stroke: var(--warn); }
+  .z-bad { stroke: var(--bad); }
+  .z-off { stroke: #e2e8f0; }
   .needle { stroke: var(--needle); stroke-width: 2.5; stroke-linecap: round; }
   .hub { fill: var(--needle); }
-  .g-val { font-size: 19px; font-weight: 600; fill: var(--text); }
-  .g-val.warn { fill: var(--warn-text); } .g-val.bad { fill: var(--bad); }
-  .g-unit { font-size: 11px; font-weight: 400; fill: var(--muted); }
-  .g-end { font-size: 8.5px; fill: var(--muted); }
-  .g-label { font-size: .85rem; margin-top: 2px; }
-  .g-sub { font-size: .75rem; color: var(--muted); }
-  .g-sub.warn { color: var(--warn-text); } .g-sub.bad { color: var(--bad); }
+  .g-val { font-size: 20px; font-weight: 700; fill: var(--text); }
+  .g-val.warn { fill: var(--warn-text); }
+  .g-val.bad { fill: var(--bad); }
+  .g-unit { font-size: 11px; font-weight: 500; fill: var(--muted); }
+  .g-end { font-size: 9px; font-weight: 500; fill: var(--muted); }
+  .g-label {
+    font-size: .84rem;
+    font-weight: 600;
+    margin-top: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .g-sub { font-size: .74rem; color: var(--muted); margin-top: 1px; }
+  .g-sub.warn { color: var(--warn-text); font-weight: 500; }
+  .g-sub.bad { color: var(--bad); font-weight: 500; }
 
   /* ---------- history charts ---------- */
-  .section-head { display: flex; justify-content: space-between; align-items: center; margin: 0 0 12px; }
-  .section-head h2 { font-size: 1rem; font-weight: 600; margin: 0; }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--card); }
-  .seg button { border: 0; border-radius: 0; padding: 4px 12px; background: transparent; }
-  .seg button + button { border-left: 1px solid var(--line); }
-  .seg button.active { background: var(--brand); color: #fff; }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 12px;
+  }
+  .section-head h2 { font-size: 1rem; font-weight: 700; letter-spacing: -.015em; margin: 0; }
+  .range-wrap { display: flex; align-items: center; gap: 8px; }
+  .range-label { font-size: .8rem; color: var(--muted); font-weight: 500; }
+  .seg {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    overflow: hidden;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .seg button {
+    border: 0;
+    border-radius: 0;
+    padding: 5px 11px;
+    background: transparent;
+    font-weight: 600;
+    color: var(--brand);
+  }
+  .seg button:hover:not(:disabled) { background: var(--brand-soft); }
+  .seg select {
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    border-radius: 0;
+    padding: 5px 10px;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--card);
+    outline: none;
+  }
 
-  .charts { display: grid; gap: 16px; }
-  .chart-card { padding: 14px 16px 10px; }
-  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); }
-  .legend i, .tip i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+  .charts { display: grid; gap: 14px; }
+  .chart-card { padding: 14px 18px 12px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); font-weight: 500; }
+  .legend i, .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
   .chart { position: relative; }
   .chart svg { display: block; width: 100%; }
-  .axis { font-size: 10.5px; fill: var(--muted); }
+  .axis { font-size: 10.5px; fill: var(--muted); font-weight: 500; }
   .grid-line { stroke: var(--line); stroke-width: 1; }
-  .vline { stroke: #b8c0cc; stroke-width: 1; stroke-dasharray: 3 3; }
-  .empty { display: flex; align-items: center; justify-content: center; color: var(--muted); }
+  .vline { stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 3 3; }
+  .empty { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .84rem; }
   .tip {
-    position: absolute; top: 8px; display: none; pointer-events: none; z-index: 2;
-    background: var(--card); border: 1px solid var(--line); border-radius: 6px;
-    box-shadow: 0 2px 8px rgba(20, 40, 60, .12); padding: 8px 10px; font-size: .8rem; min-width: 170px;
+    position: absolute;
+    top: 8px;
+    display: none;
+    pointer-events: none;
+    z-index: 2;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .12);
+    padding: 8px 11px;
+    font-size: .78rem;
+    min-width: 175px;
   }
-  .tip-t { color: var(--muted); margin-bottom: 4px; }
-  .tip div.r { display: flex; justify-content: space-between; gap: 14px; }
+  .tip-t { color: var(--muted); font-weight: 500; margin-bottom: 5px; }
+  .tip div.r { display: flex; justify-content: space-between; gap: 14px; padding: 1px 0; }
   .tip b { font-weight: 600; }
 </style>
 </head>
@@ -135,6 +301,15 @@
       <p class="side-title">Titik</p>
       <ul class="side-list" id="side-list"></ul>
       <p class="side-hint">Klik untuk menyorot di grafik</p>
+
+      <div class="side-divider"></div>
+
+      <p class="side-title">Riwayat</p>
+      <ul class="side-list" id="side-metrics"></ul>
+      <p class="side-hint">Klik untuk memfilter grafik</p>
+
+      <div class="side-divider"></div>
+
       <p class="side-title">Status</p>
       <div class="side-stat"><span>Board online</span><b id="side-online">–</b></div>
       <div class="side-stat"><span>Diperbarui</span><b id="side-updated">–</b></div>
@@ -157,10 +332,13 @@
 
     <div class="section-head">
       <h2>Riwayat</h2>
-      <div class="seg" id="range">
-        <button type="button" data-h="1">1 jam</button>
-        <button type="button" data-h="6" class="active">6 jam</button>
-        <button type="button" data-h="24">24 jam</button>
+      <div class="range-wrap">
+        <span class="range-label">Rentang waktu:</span>
+        <div class="seg" id="range">
+          <button type="button" id="range-dec" title="Kurangi 1 jam" aria-label="Kurangi 1 jam">−</button>
+          <select id="range-select" aria-label="Pilih rentang waktu 1 sampai 24 jam"></select>
+          <button type="button" id="range-inc" title="Tambah 1 jam" aria-label="Tambah 1 jam">+</button>
+        </div>
       </div>
     </div>
     <div class="charts" id="charts"></div>
@@ -171,7 +349,7 @@
 // ================== KONFIGURASI ==================
 const CONFIG = {
   // URL Realtime Database, tanpa slash di akhir
-  dbUrl: "https://monitoring-suhu-kelembap-88418-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  dbUrl: "https://monitoring-suhu-kelembap-88418-default-rtdb.asia-southeast1.firebasedatabase.app",
 
   // id harus sama dengan BOARD_ID di firmware
   boards: [
@@ -186,24 +364,50 @@ const CONFIG = {
   offlineAfterMs: 5 * 60 * 1000, // dianggap offline kalau tidak ada data selama ini
 
   // ok = rentang ideal, warn = masih ditoleransi, di luar itu ditandai merah.
-  // Angka awal, sesuaikan dengan varietas dan kondisi kebun.
   metrics: {
-    temp: { label: "Suhu udara",       unit: "°C", ok: [15, 22], warn: [10, 27] },
-    hum:  { label: "Kelembapan udara", unit: "%",  ok: [60, 85], warn: [50, 92] },
-    soil: { label: "Kelembapan tanah", unit: "%",  ok: [55, 80], warn: [40, 90] },
+    temp: { label: "Suhu Udara",       unit: "°C", ok: [15, 22], warn: [10, 27] },
+    hum:  { label: "Kelembapan Udara", unit: "%",  ok: [60, 85], warn: [50, 92] },
   },
 };
 // ==================================================
 
-const COLORS = ["#2b4a85", "#12868a", "#3d8b5a", "#c9922c"];
-const SCALE  = { temp: [0, 40], hum: [0, 100], soil: [0, 100] };   // skala jarum gauge
-const KEYS   = ["temp", "hum", "soil"];
+const ICONS = {
+  temp: `<svg class="ico ico-temp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>`,
+  hum:  `<svg class="ico ico-hum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`,
+};
+
+const COLORS = ["#2563eb", "#0d9488", "#16a34a", "#d97706"];
+const SCALE  = { temp: [0, 40], hum: [0, 100] };
+const KEYS   = ["temp", "hum"];
 const MAX_RANGE = 24 * 3600e3;
 
-const state = { rows: {}, rangeH: 6, loadedH: 0, focus: null };
+const state = { rows: {}, rangeH: 6, loadedH: 0, focus: null, metricFilter: null };
 CONFIG.boards.forEach(b => state.rows[b.id] = []);
 
 const $ = id => document.getElementById(id);
+
+// ---------- init range selector (1 - 24 jam) ----------
+function initRangeControl() {
+  const sel = $("range-select");
+  sel.innerHTML = Array.from({ length: 24 }, (_, i) => {
+    const h = i + 1;
+    return `<option value="${h}"${h === state.rangeH ? " selected" : ""}>${h} jam</option>`;
+  }).join("");
+  syncRangeButtons();
+}
+function syncRangeButtons() {
+  $("range-select").value = String(state.rangeH);
+  $("range-dec").disabled = state.rangeH <= 1;
+  $("range-inc").disabled = state.rangeH >= 24;
+}
+function setRange(h) {
+  const next = Math.min(24, Math.max(1, h));
+  if (next === state.rangeH) return;
+  state.rangeH = next;
+  syncRangeButtons();
+  if (state.rangeH > state.loadedH) load(true);
+  else renderCharts();
+}
 
 // ---------- helpers ----------
 function check(value, cfg) {
@@ -247,7 +451,6 @@ function merge(id, incoming) {
   const cutoff = Date.now() - MAX_RANGE - 3600e3;
   state.rows[id] = [...m.values()].filter(r => r.ts >= cutoff).sort((a, b) => a.ts - b.ts);
 }
-// full = ambil seluruh riwayat sesuai rentang (saat awal / ganti rentang). Selain itu hanya data terbaru.
 async function load(full) {
   const limit = full
     ? Math.min(2000, Math.ceil(state.rangeH * 60 / CONFIG.sendIntervalMin) + 10)
@@ -315,7 +518,7 @@ function renderBoards() {
       if (active) lv.push(res.level);
       return `<div class="g">
         ${gauge(key, has ? last[key] : 0, active, res.level)}
-        <div class="g-label">${cfg.label}</div>
+        <div class="g-label">${ICONS[key]}<span>${cfg.label}</span></div>
         <div class="g-sub ${res.level === "ok" ? "" : res.level}">${res.text || `ideal ${cfg.ok[0]}–${cfg.ok[1]}${cfg.unit}`}</div>
       </div>`;
     }).join("");
@@ -338,6 +541,12 @@ function boardLevel(b) {
 function renderSide() {
   $("side-list").innerHTML = CONFIG.boards.map(b =>
     `<li><button type="button" data-id="${b.id}" class="${state.focus === b.id ? "active" : ""}"><i class="dot ${boardLevel(b)}"></i>${b.name}</button></li>`).join("");
+
+  $("side-metrics").innerHTML = KEYS.map(k => {
+    const c = CONFIG.metrics[k];
+    return `<li><button type="button" data-key="${k}" class="${state.metricFilter === k ? "active" : ""}">${ICONS[k]}<span>${c.label} (${c.unit})</span></button></li>`;
+  }).join("");
+
   const on = CONFIG.boards.filter(b => info(b).online).length;
   $("side-online").textContent = on + " / " + CONFIG.boards.length;
 }
@@ -384,13 +593,20 @@ function niceTicks(min, max, n) {
   return { ticks, step };
 }
 
+function visibleKeys() {
+  return state.metricFilter ? [state.metricFilter] : KEYS;
+}
+
 function buildChartShells() {
   const legend = CONFIG.boards.map((b, i) =>
     `<span data-id="${b.id}"><i style="background:${COLORS[i % COLORS.length]}"></i>${b.name}</span>`).join("");
-  $("charts").innerHTML = KEYS.map(k => {
+  $("charts").innerHTML = visibleKeys().map(k => {
     const c = CONFIG.metrics[k];
-    return `<section class="card chart-card">
-      <div class="card-head"><span class="card-title">${c.label} (${c.unit})</span><span class="legend">${legend}</span></div>
+    return `<section class="card chart-card" id="chart-card-${k}">
+      <div class="card-head">
+        <span class="card-title">${ICONS[k]}<span>${c.label} (${c.unit})</span></span>
+        <span class="legend">${legend}</span>
+      </div>
       <div class="chart" id="chart-${k}"></div>
     </section>`;
   }).join("");
@@ -398,6 +614,7 @@ function buildChartShells() {
 
 function renderChart(key) {
   const el = $("chart-" + key);
+  if (!el) return;
   const cfg = CONFIG.metrics[key];
   const W = Math.max(320, el.clientWidth), H = 230;
   const m = { l: 44, r: 14, t: 10, b: 26 };
@@ -410,7 +627,7 @@ function renderChart(key) {
   }));
   const all = series.flatMap(s => s.pts.map(p => p[1]));
   if (!all.length) {
-    el.innerHTML = `<div class="empty" style="height:${H}px">Belum ada data pada rentang ini</div>`;
+    el.innerHTML = `<div class="empty" style="height:${H}px">Belum ada data pada rentang ${state.rangeH} jam terakhir</div>`;
     return;
   }
 
@@ -438,15 +655,18 @@ function renderChart(key) {
     s += `<text class="axis" x="${m.l - 8}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${v.toFixed(dec)}</text>`;
   });
 
-  // label sumbu X (sejajar jam lokal)
-  const stepT = state.rangeH <= 1 ? 600e3 : state.rangeH <= 6 ? 3600e3 : 4 * 3600e3;
+  // label sumbu X adaptif untuk rentang 1–24 jam
+  const stepT = state.rangeH <= 1 ? 600e3
+    : state.rangeH <= 3 ? 1800e3
+    : state.rangeH <= 8 ? 3600e3
+    : state.rangeH <= 16 ? 2 * 3600e3
+    : 4 * 3600e3;
   const off = -new Date().getTimezoneOffset() * 60000;
   for (let t = Math.ceil((t0 + off) / stepT) * stepT - off; t <= t1; t += stepT) {
     s += `<text class="axis" x="${X(t).toFixed(1)}" y="${H - 8}" text-anchor="middle">${hhmm(t)}</text>`;
   }
 
-  // garis tiap board (putus kalau ada jeda panjang = board mati)
-  // titik yang disorot digambar terakhir (di atas), yang lain diredupkan
+  // garis tiap board
   const ordered = state.focus
     ? [...series.filter(se => se.b.id !== state.focus), ...series.filter(se => se.b.id === state.focus)]
     : series;
@@ -458,7 +678,7 @@ function renderChart(key) {
       prev = t;
     });
     const on = !state.focus || state.focus === se.b.id;
-    s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${state.focus && on ? 2.6 : 1.8}" opacity="${on ? 1 : 0.15}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${state.focus && on ? 2.6 : 1.9}" opacity="${on ? 1 : 0.16}" stroke-linejoin="round" stroke-linecap="round"/>`;
   });
 
   s += `<line class="vline" y1="${m.t}" y2="${H - m.b}" x1="0" x2="0" style="display:none"/></svg><div class="tip"></div>`;
@@ -490,11 +710,14 @@ function renderChart(key) {
   });
 }
 
-function renderCharts() { KEYS.forEach(renderChart); }
+function renderCharts() { visibleKeys().forEach(renderChart); }
 
 // ---------- main ----------
 function render() {
-  renderBoards(); renderSide(); renderBanner(); renderCharts();
+  renderBoards();
+  renderSide();
+  renderBanner();
+  renderCharts();
   document.querySelectorAll(".legend span[data-id]").forEach(el => {
     el.style.opacity = !state.focus || state.focus === el.dataset.id ? 1 : 0.35;
   });
@@ -503,22 +726,30 @@ function render() {
   $("side-updated").textContent = t;
 }
 
-$("range").addEventListener("click", e => {
-  const btn = e.target.closest("button[data-h]");
-  if (!btn) return;
-  state.rangeH = +btn.dataset.h;
-  document.querySelectorAll("#range button").forEach(b => b.classList.toggle("active", b === btn));
-  if (state.rangeH > state.loadedH) load(true); else renderCharts();
-});
+$("range-select").addEventListener("change", e => setRange(+e.target.value));
+$("range-dec").addEventListener("click", () => setRange(state.rangeH - 1));
+$("range-inc").addEventListener("click", () => setRange(state.rangeH + 1));
 $("btn-refresh").addEventListener("click", () => load(false));
+
 $("side-list").addEventListener("click", e => {
   const btn = e.target.closest("button[data-id]");
   if (!btn) return;
   state.focus = state.focus === btn.dataset.id ? null : btn.dataset.id;
   render();
 });
+
+$("side-metrics").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-key]");
+  if (!btn) return;
+  state.metricFilter = state.metricFilter === btn.dataset.key ? null : btn.dataset.key;
+  buildChartShells();
+  render();
+  $("charts").scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderCharts, 150); });
 
+initRangeControl();
 buildChartShells();
 load(true);
 setInterval(() => load(false), CONFIG.pollMs);
