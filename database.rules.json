@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "boards": {
+      "$board": {
+        ".validate": "$board.matches(/^board[1-4]$/)",
+        ".read": true,
+        "$entry": {
+          ".write": "!data.exists()",
+          ".validate": "newData.hasChildren(['temp', 'hum', 'soil', 'ts'])",
+          "temp": { ".validate": "newData.isNumber() && newData.val() > -40 && newData.val() < 80" },
+          "hum":  { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+          "soil": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+          "raw":  { ".validate": "newData.isNumber()" },
+          "ts":   { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

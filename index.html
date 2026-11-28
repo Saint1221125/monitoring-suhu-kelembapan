@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greenhouse Kentang</title>
+<style>
+  :root {
+    --bg: #eef1f5;
+    --card: #ffffff;
+    --text: #1f2a37;
+    --muted: #6b7686;
+    --line: #e6eaf0;
+    --brand: #12868a;
+    --ok: #3d8b5a;
+    --warn: #d9a02b;
+    --warn-text: #a8710a;
+    --bad: #d0463b;
+    --off: #a9b2be;
+    --needle: #26324a;
+    --shadow: 0 1px 3px rgba(20, 40, 60, .08);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* ---------- layout ---------- */
+  .app {
+    display: grid; grid-template-columns: 230px minmax(0, 1fr);
+    gap: 16px; padding: 12px; align-items: start; max-width: 1600px; margin: 0 auto;
+  }
+  @media (max-width: 899px) { .app { grid-template-columns: 1fr; } .side-body { display: none; } }
+
+  .card { background: var(--card); border-radius: 8px; box-shadow: var(--shadow); }
+
+  /* ---------- sidebar ---------- */
+  .side { position: sticky; top: 12px; overflow: hidden; }
+  @media (max-width: 899px) { .side { position: static; } }
+  .brand { background: var(--brand); color: #fff; padding: 16px; }
+  .brand b { display: block; font-size: 1.05rem; font-weight: 600; }
+  .brand span { font-size: .8rem; opacity: .85; }
+  .side-body { padding: 14px 16px 16px; }
+  .side-title { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+  .side-list { list-style: none; margin: 0 0 16px; padding: 0; }
+  .side-list button {
+    display: flex; align-items: center; gap: 10px; width: calc(100% + 20px); padding: 7px 10px; margin: 0 -10px;
+    border: 0; border-radius: 6px; background: transparent; color: var(--text); text-align: left;
+  }
+  .side-list button:hover { background: #f2f5f8; }
+  .side-list button.active { background: #e6f2f2; font-weight: 600; }
+  .side-hint { font-size: .75rem; color: var(--muted); margin: -8px 0 16px; }
+  .board.focus { box-shadow: 0 0 0 2px var(--brand); }
+  .legend span { transition: opacity .15s; }
+  .side-stat { display: flex; justify-content: space-between; padding: 4px 0; color: var(--muted); }
+  .side-stat b { color: var(--text); font-weight: 600; }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--off); flex: none; display: inline-block; }
+  .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+
+  /* ---------- topbar & banner ---------- */
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 16px; }
+  .topbar h1 { font-size: 1.05rem; font-weight: 600; margin: 0; }
+  .topbar .right { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .85rem; }
+  button {
+    font: inherit; color: var(--text); background: var(--card);
+    border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer;
+  }
+  button:hover { background: #f2f5f8; }
+  .banner { display: flex; gap: 10px; align-items: baseline; padding: 12px 16px; margin-bottom: 16px; }
+  .banner .dot { transform: translateY(-1px); }
+  .err { color: var(--bad); margin: 0 0 12px; font-size: .85rem; }
+
+  /* ---------- board cards ---------- */
+  .boards { display: grid; gap: 16px; grid-template-columns: 1fr; margin-bottom: 24px; }
+  @media (min-width: 1100px) { .boards { grid-template-columns: 1fr 1fr; } }
+  .board { padding: 14px 16px 16px; }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .card-title { font-weight: 600; }
+  .state { color: var(--muted); font-size: .8rem; display: flex; align-items: center; gap: 6px; }
+  .gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .g { text-align: center; min-width: 0; }
+  .gauge { width: 100%; max-width: 190px; height: auto; display: block; margin: 0 auto; }
+  .z { fill: none; stroke-width: 9; }
+  .z-ok { stroke: var(--ok); } .z-warn { stroke: var(--warn); } .z-bad { stroke: var(--bad); } .z-off { stroke: #dde2e9; }
+  .needle { stroke: var(--needle); stroke-width: 2.5; stroke-linecap: round; }
+  .hub { fill: var(--needle); }
+  .g-val { font-size: 19px; font-weight: 600; fill: var(--text); }
+  .g-val.warn { fill: var(--warn-text); } .g-val.bad { fill: var(--bad); }
+  .g-unit { font-size: 11px; font-weight: 400; fill: var(--muted); }
+  .g-end { font-size: 8.5px; fill: var(--muted); }
+  .g-label { font-size: .85rem; margin-top: 2px; }
+  .g-sub { font-size: .75rem; color: var(--muted); }
+  .g-sub.warn { color: var(--warn-text); } .g-sub.bad { color: var(--bad); }
+
+  /* ---------- history charts ---------- */
+  .section-head { display: flex; justify-content: space-between; align-items: center; margin: 0 0 12px; }
+  .section-head h2 { font-size: 1rem; font-weight: 600; margin: 0; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--card); }
+  .seg button { border: 0; border-radius: 0; padding: 4px 12px; background: transparent; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.active { background: var(--brand); color: #fff; }
+
+  .charts { display: grid; gap: 16px; }
+  .chart-card { padding: 14px 16px 10px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); }
+  .legend i, .tip i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; }
+  .axis { font-size: 10.5px; fill: var(--muted); }
+  .grid-line { stroke: var(--line); stroke-width: 1; }
+  .vline { stroke: #b8c0cc; stroke-width: 1; stroke-dasharray: 3 3; }
+  .empty { display: flex; align-items: center; justify-content: center; color: var(--muted); }
+  .tip {
+    position: absolute; top: 8px; display: none; pointer-events: none; z-index: 2;
+    background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(20, 40, 60, .12); padding: 8px 10px; font-size: .8rem; min-width: 170px;
+  }
+  .tip-t { color: var(--muted); margin-bottom: 4px; }
+  .tip div.r { display: flex; justify-content: space-between; gap: 14px; }
+  .tip b { font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="card side">
+    <div class="brand">
+      <b>Greenhouse Kentang</b>
+      <span>Monitoring suhu &amp; kelembapan</span>
+    </div>
+    <div class="side-body">
+      <p class="side-title">Titik</p>
+      <ul class="side-list" id="side-list"></ul>
+      <p class="side-hint">Klik untuk menyorot di grafik</p>
+      <p class="side-title">Status</p>
+      <div class="side-stat"><span>Board online</span><b id="side-online">–</b></div>
+      <div class="side-stat"><span>Diperbarui</span><b id="side-updated">–</b></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="card topbar">
+      <h1>Ringkasan</h1>
+      <div class="right">
+        <span id="updated"></span>
+        <button id="btn-refresh" type="button">Refresh</button>
+      </div>
+    </div>
+
+    <div class="card banner" id="banner"></div>
+    <p class="err" id="error"></p>
+
+    <div class="boards" id="boards"></div>
+
+    <div class="section-head">
+      <h2>Riwayat</h2>
+      <div class="seg" id="range">
+        <button type="button" data-h="1">1 jam</button>
+        <button type="button" data-h="6" class="active">6 jam</button>
+        <button type="button" data-h="24">24 jam</button>
+      </div>
+    </div>
+    <div class="charts" id="charts"></div>
+  </main>
+</div>
+
+<script>
+// ================== KONFIGURASI ==================
+const CONFIG = {
+  // URL Realtime Database, tanpa slash di akhir
+  dbUrl: "https://PROJECT-ID-default-rtdb.REGION.firebasedatabase.app",
+
+  // id harus sama dengan BOARD_ID di firmware
+  boards: [
+    { id: "board1", name: "Titik A" },
+    { id: "board2", name: "Titik B" },
+    { id: "board3", name: "Titik C" },
+    { id: "board4", name: "Titik D" },
+  ],
+
+  pollMs: 30 * 1000,             // seberapa sering cek data terbaru
+  sendIntervalMin: 1,            // harus sama dengan INTERVAL_MS di firmware (menit)
+  offlineAfterMs: 5 * 60 * 1000, // dianggap offline kalau tidak ada data selama ini
+
+  // ok = rentang ideal, warn = masih ditoleransi, di luar itu ditandai merah.
+  // Angka awal, sesuaikan dengan varietas dan kondisi kebun.
+  metrics: {
+    temp: { label: "Suhu udara",       unit: "°C", ok: [15, 22], warn: [10, 27] },
+    hum:  { label: "Kelembapan udara", unit: "%",  ok: [60, 85], warn: [50, 92] },
+    soil: { label: "Kelembapan tanah", unit: "%",  ok: [55, 80], warn: [40, 90] },
+  },
+};
+// ==================================================
+
+const COLORS = ["#2b4a85", "#12868a", "#3d8b5a", "#c9922c"];
+const SCALE  = { temp: [0, 40], hum: [0, 100], soil: [0, 100] };   // skala jarum gauge
+const KEYS   = ["temp", "hum", "soil"];
+const MAX_RANGE = 24 * 3600e3;
+
+const state = { rows: {}, rangeH: 6, loadedH: 0, focus: null };
+CONFIG.boards.forEach(b => state.rows[b.id] = []);
+
+const $ = id => document.getElementById(id);
+
+// ---------- helpers ----------
+function check(value, cfg) {
+  if (value >= cfg.ok[0] && value <= cfg.ok[1]) return { level: "ok", text: "" };
+  const inWarn = value >= cfg.warn[0] && value <= cfg.warn[1];
+  return { level: inWarn ? "warn" : "bad", text: value < cfg.ok[0] ? "Terlalu rendah" : "Terlalu tinggi" };
+}
+function fmt(v, key) { return key === "temp" ? v.toFixed(1) : String(Math.round(v)); }
+function ago(ms) {
+  const m = Math.round(ms / 60000);
+  if (m < 1) return "baru saja";
+  if (m < 60) return m + " menit lalu";
+  const h = Math.floor(m / 60);
+  return h < 48 ? h + " jam lalu" : Math.floor(h / 24) + " hari lalu";
+}
+function pad2(n) { return String(n).padStart(2, "0"); }
+function hhmm(t) { const d = new Date(t); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+
+function info(b) {
+  const rows = state.rows[b.id];
+  const last = rows[rows.length - 1];
+  const now = Date.now();
+  const online = !!last && now - last.ts < CONFIG.offlineAfterMs;
+  return { last, online, age: last ? now - last.ts : null };
+}
+function worst(levels) {
+  return levels.includes("bad") ? "bad" : levels.includes("warn") ? "warn" : "ok";
+}
+
+// ---------- data ----------
+async function fetchRows(id, limit) {
+  const q = `orderBy=${encodeURIComponent('"$key"')}&limitToLast=${limit}`;
+  const res = await fetch(`${CONFIG.dbUrl}/boards/${id}.json?${q}`);
+  if (!res.ok) throw new Error(`${id}: HTTP ${res.status}`);
+  const data = await res.json();
+  return data ? Object.values(data).filter(r => r && typeof r.ts === "number") : [];
+}
+function merge(id, incoming) {
+  const m = new Map(state.rows[id].map(r => [r.ts, r]));
+  incoming.forEach(r => m.set(r.ts, r));
+  const cutoff = Date.now() - MAX_RANGE - 3600e3;
+  state.rows[id] = [...m.values()].filter(r => r.ts >= cutoff).sort((a, b) => a.ts - b.ts);
+}
+// full = ambil seluruh riwayat sesuai rentang (saat awal / ganti rentang). Selain itu hanya data terbaru.
+async function load(full) {
+  const limit = full
+    ? Math.min(2000, Math.ceil(state.rangeH * 60 / CONFIG.sendIntervalMin) + 10)
+    : 6;
+  const res = await Promise.allSettled(CONFIG.boards.map(b => fetchRows(b.id, limit)));
+  const errs = [];
+  res.forEach((r, i) => {
+    if (r.status === "fulfilled") merge(CONFIG.boards[i].id, r.value);
+    else errs.push(r.reason && r.reason.message ? r.reason.message : "gagal");
+  });
+  if (full && !errs.length) state.loadedH = state.rangeH;
+  $("error").textContent = errs.length ? "Gagal memuat: " + errs.join("; ") : "";
+  render();
+}
+
+// ---------- gauge ----------
+const START = -120, SWEEP = 240;
+function polar(cx, cy, r, deg) {
+  const a = (deg - 90) * Math.PI / 180;
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+}
+function arc(cx, cy, r, a0, a1) {
+  const [x0, y0] = polar(cx, cy, r, a0), [x1, y1] = polar(cx, cy, r, a1);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${(a1 - a0) > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+function gauge(key, value, active, level) {
+  const cfg = CONFIG.metrics[key], [mn, mx] = SCALE[key];
+  const cx = 80, cy = 70, r = 58;
+  const ang = v => START + (Math.min(mx, Math.max(mn, v)) - mn) / (mx - mn) * SWEEP;
+
+  let s = `<svg class="gauge" viewBox="0 0 160 120" role="img" aria-label="${cfg.label}">`;
+  if (active) {
+    const zones = [
+      [mn, cfg.warn[0], "bad"], [cfg.warn[0], cfg.ok[0], "warn"], [cfg.ok[0], cfg.ok[1], "ok"],
+      [cfg.ok[1], cfg.warn[1], "warn"], [cfg.warn[1], mx, "bad"],
+    ];
+    zones.forEach(([lo, hi, cls]) => {
+      lo = Math.max(lo, mn); hi = Math.min(hi, mx);
+      if (hi > lo) s += `<path class="z z-${cls}" d="${arc(cx, cy, r, ang(lo), ang(hi))}"/>`;
+    });
+    const [tx, ty] = polar(cx, cy, r - 14, ang(value));
+    s += `<line class="needle" x1="${cx}" y1="${cy}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}"/>`;
+    s += `<circle class="hub" cx="${cx}" cy="${cy}" r="5"/>`;
+  } else {
+    s += `<path class="z z-off" d="${arc(cx, cy, r, START, START + SWEEP)}"/>`;
+  }
+  const [lx, ly] = polar(cx, cy, r, START), [rx] = polar(cx, cy, r, START + SWEEP);
+  s += `<text class="g-end" x="${lx.toFixed(1)}" y="${(ly + 13).toFixed(1)}" text-anchor="middle">${mn}</text>`;
+  s += `<text class="g-end" x="${rx.toFixed(1)}" y="${(ly + 13).toFixed(1)}" text-anchor="middle">${mx}</text>`;
+  const val = active ? fmt(value, key) : "–";
+  s += `<text class="g-val ${active ? level : ""}" x="${cx}" y="106" text-anchor="middle">${val}<tspan class="g-unit" dx="2">${active ? cfg.unit : ""}</tspan></text>`;
+  return s + `</svg>`;
+}
+
+// ---------- render: boards, sidebar, banner ----------
+function renderBoards() {
+  $("boards").innerHTML = CONFIG.boards.map(b => {
+    const { last, online, age } = info(b);
+    let lv = [];
+    const gauges = KEYS.map(key => {
+      const cfg = CONFIG.metrics[key];
+      const has = last && typeof last[key] === "number";
+      const active = !!(has && online);
+      const res = active ? check(last[key], cfg) : { level: "", text: "" };
+      if (active) lv.push(res.level);
+      return `<div class="g">
+        ${gauge(key, has ? last[key] : 0, active, res.level)}
+        <div class="g-label">${cfg.label}</div>
+        <div class="g-sub ${res.level === "ok" ? "" : res.level}">${res.text || `ideal ${cfg.ok[0]}–${cfg.ok[1]}${cfg.unit}`}</div>
+      </div>`;
+    }).join("");
+    const dot = online ? worst(lv) : "";
+    const state_ = !last ? "Belum ada data" : (online ? "Online" : "Offline") + " · " + ago(age);
+    return `<section class="card board${state.focus === b.id ? " focus" : ""}" id="board-${b.id}">
+      <div class="card-head"><span class="card-title">${b.name}</span>
+        <span class="state"><i class="dot ${dot}"></i>${state_}</span></div>
+      <div class="gauges">${gauges}</div>
+    </section>`;
+  }).join("");
+}
+
+function boardLevel(b) {
+  const { last, online } = info(b);
+  if (!online) return "";
+  return worst(KEYS.filter(k => typeof last[k] === "number").map(k => check(last[k], CONFIG.metrics[k]).level));
+}
+
+function renderSide() {
+  $("side-list").innerHTML = CONFIG.boards.map(b =>
+    `<li><button type="button" data-id="${b.id}" class="${state.focus === b.id ? "active" : ""}"><i class="dot ${boardLevel(b)}"></i>${b.name}</button></li>`).join("");
+  const on = CONFIG.boards.filter(b => info(b).online).length;
+  $("side-online").textContent = on + " / " + CONFIG.boards.length;
+}
+
+function renderBanner() {
+  const issues = [], offline = [];
+  let any = false, level = "ok";
+  CONFIG.boards.forEach(b => {
+    const { last, online } = info(b);
+    if (last) any = true;
+    if (!online) { if (last) offline.push(b.name); return; }
+    KEYS.forEach(k => {
+      if (typeof last[k] !== "number") return;
+      const c = CONFIG.metrics[k], res = check(last[k], c);
+      if (res.level !== "ok") {
+        issues.push(`${b.name}: ${c.label.toLowerCase()} ${res.text.toLowerCase()} (${fmt(last[k], k)}${c.unit})`);
+        level = worst([level, res.level]);
+      }
+    });
+  });
+  let text, dot;
+  if (!any) { text = "Belum ada data masuk."; dot = ""; }
+  else if (!issues.length && !offline.length) { text = "Semua board dalam kisaran ideal."; dot = "ok"; }
+  else {
+    const parts = [];
+    if (issues.length) parts.push(issues.join(" · "));
+    if (offline.length) parts.push(offline.join(", ") + " offline");
+    text = parts.join(" · ");
+    dot = issues.length ? level : "";
+  }
+  $("banner").innerHTML = `<i class="dot ${dot}"></i><span>${text}</span>`;
+}
+
+// ---------- history charts ----------
+function niceTicks(min, max, n) {
+  const span = (max - min) || 1;
+  const raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), norm = raw / mag;
+  const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
+  const ticks = [];
+  for (let v = Math.floor(min / step) * step; ; v += step) {
+    ticks.push(+v.toFixed(6));
+    if (v >= max - 1e-9) break;
+  }
+  return { ticks, step };
+}
+
+function buildChartShells() {
+  const legend = CONFIG.boards.map((b, i) =>
+    `<span data-id="${b.id}"><i style="background:${COLORS[i % COLORS.length]}"></i>${b.name}</span>`).join("");
+  $("charts").innerHTML = KEYS.map(k => {
+    const c = CONFIG.metrics[k];
+    return `<section class="card chart-card">
+      <div class="card-head"><span class="card-title">${c.label} (${c.unit})</span><span class="legend">${legend}</span></div>
+      <div class="chart" id="chart-${k}"></div>
+    </section>`;
+  }).join("");
+}
+
+function renderChart(key) {
+  const el = $("chart-" + key);
+  const cfg = CONFIG.metrics[key];
+  const W = Math.max(320, el.clientWidth), H = 230;
+  const m = { l: 44, r: 14, t: 10, b: 26 };
+  const t1 = Date.now(), t0 = t1 - state.rangeH * 3600e3;
+  const GAP = CONFIG.offlineAfterMs;
+
+  const series = CONFIG.boards.map((b, i) => ({
+    b, color: COLORS[i % COLORS.length],
+    pts: state.rows[b.id].filter(r => r.ts >= t0 && typeof r[key] === "number").map(r => [r.ts, r[key]]),
+  }));
+  const all = series.flatMap(s => s.pts.map(p => p[1]));
+  if (!all.length) {
+    el.innerHTML = `<div class="empty" style="height:${H}px">Belum ada data pada rentang ini</div>`;
+    return;
+  }
+
+  let lo = Math.min(...all), hi = Math.max(...all);
+  const padv = Math.max((hi - lo) * 0.15, key === "temp" ? 1 : 3);
+  lo -= padv; hi += padv;
+  if (key !== "temp") { lo = Math.max(0, lo); hi = Math.min(100, hi); }
+  const { ticks, step } = niceTicks(lo, hi, 4);
+  const y0 = key === "temp" ? ticks[0] : Math.max(0, ticks[0]);
+  const y1 = key === "temp" ? ticks[ticks.length - 1] : Math.min(100, ticks[ticks.length - 1]);
+
+  const X = t => m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r);
+  const Y = v => m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b);
+  const dec = step < 1 ? 1 : 0;
+
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+
+  // pita rentang ideal
+  const b0 = Math.max(cfg.ok[0], y0), b1 = Math.min(cfg.ok[1], y1);
+  if (b1 > b0) s += `<rect x="${m.l}" y="${Y(b1).toFixed(1)}" width="${W - m.l - m.r}" height="${(Y(b0) - Y(b1)).toFixed(1)}" fill="var(--ok)" opacity=".09"/>`;
+
+  // grid + label sumbu Y
+  ticks.filter(v => v >= y0 - 1e-9 && v <= y1 + 1e-9).forEach(v => {
+    s += `<line class="grid-line" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/>`;
+    s += `<text class="axis" x="${m.l - 8}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${v.toFixed(dec)}</text>`;
+  });
+
+  // label sumbu X (sejajar jam lokal)
+  const stepT = state.rangeH <= 1 ? 600e3 : state.rangeH <= 6 ? 3600e3 : 4 * 3600e3;
+  const off = -new Date().getTimezoneOffset() * 60000;
+  for (let t = Math.ceil((t0 + off) / stepT) * stepT - off; t <= t1; t += stepT) {
+    s += `<text class="axis" x="${X(t).toFixed(1)}" y="${H - 8}" text-anchor="middle">${hhmm(t)}</text>`;
+  }
+
+  // garis tiap board (putus kalau ada jeda panjang = board mati)
+  // titik yang disorot digambar terakhir (di atas), yang lain diredupkan
+  const ordered = state.focus
+    ? [...series.filter(se => se.b.id !== state.focus), ...series.filter(se => se.b.id === state.focus)]
+    : series;
+  ordered.forEach(se => {
+    let d = "", prev = null;
+    se.pts.forEach(([t, v]) => {
+      const x = X(t).toFixed(1), y = Y(v).toFixed(1);
+      d += (prev === null || t - prev > GAP) ? `M${x} ${y}h.01` : `L${x} ${y}`;
+      prev = t;
+    });
+    const on = !state.focus || state.focus === se.b.id;
+    s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${state.focus && on ? 2.6 : 1.8}" opacity="${on ? 1 : 0.15}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  });
+
+  s += `<line class="vline" y1="${m.t}" y2="${H - m.b}" x1="0" x2="0" style="display:none"/></svg><div class="tip"></div>`;
+  el.innerHTML = s;
+
+  // tooltip saat hover
+  const svg = el.querySelector("svg"), tip = el.querySelector(".tip"), vl = el.querySelector(".vline");
+  const hide = () => { tip.style.display = "none"; vl.style.display = "none"; };
+  svg.addEventListener("pointerleave", hide);
+  svg.addEventListener("pointermove", e => {
+    const rect = svg.getBoundingClientRect();
+    const px = (e.clientX - rect.left) * (W / rect.width);
+    if (px < m.l || px > W - m.r) return hide();
+    const t = t0 + (px - m.l) / (W - m.l - m.r) * (t1 - t0);
+    let rowsHtml = "";
+    series.forEach(se => {
+      let best = null, bd = Infinity;
+      se.pts.forEach(p => { const d = Math.abs(p[0] - t); if (d < bd) { bd = d; best = p; } });
+      const ok = best && bd <= GAP / 2;
+      rowsHtml += `<div class="r"><span><i style="background:${se.color}"></i>${se.b.name}</span><b>${ok ? fmt(best[1], key) + cfg.unit : "–"}</b></div>`;
+    });
+    const d = new Date(t);
+    const when = d.toLocaleDateString("id-ID", { day: "numeric", month: "short" }) + ", " + hhmm(t);
+    tip.innerHTML = `<div class="tip-t">${when}</div>${rowsHtml}`;
+    tip.style.display = "block";
+    vl.setAttribute("x1", px); vl.setAttribute("x2", px); vl.style.display = "";
+    const cx = px * rect.width / W;
+    tip.style.left = (cx + 14 + tip.offsetWidth > rect.width ? cx - 14 - tip.offsetWidth : cx + 14) + "px";
+  });
+}
+
+function renderCharts() { KEYS.forEach(renderChart); }
+
+// ---------- main ----------
+function render() {
+  renderBoards(); renderSide(); renderBanner(); renderCharts();
+  document.querySelectorAll(".legend span[data-id]").forEach(el => {
+    el.style.opacity = !state.focus || state.focus === el.dataset.id ? 1 : 0.35;
+  });
+  const t = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).replace(/\./g, ":");
+  $("updated").textContent = "Diperbarui " + t;
+  $("side-updated").textContent = t;
+}
+
+$("range").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-h]");
+  if (!btn) return;
+  state.rangeH = +btn.dataset.h;
+  document.querySelectorAll("#range button").forEach(b => b.classList.toggle("active", b === btn));
+  if (state.rangeH > state.loadedH) load(true); else renderCharts();
+});
+$("btn-refresh").addEventListener("click", () => load(false));
+$("side-list").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-id]");
+  if (!btn) return;
+  state.focus = state.focus === btn.dataset.id ? null : btn.dataset.id;
+  render();
+});
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderCharts, 150); });
+
+buildChartShells();
+load(true);
+setInterval(() => load(false), CONFIG.pollMs);
+</script>
+</body>
+</html>
