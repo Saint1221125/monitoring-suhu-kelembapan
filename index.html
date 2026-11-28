@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
 <style>
   :root {
     --bg: #e6f2ea;           /* background utama: hijau sage lembut */
@@ -168,6 +169,23 @@
   }
   button:hover, select:hover { background: #f3faf5; border-color: #9fd3b3; }
   button:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-excel {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+    font-size: .82rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    box-shadow: var(--shadow);
+  }
+  .btn-excel:hover {
+    background: var(--brand-2);
+    border-color: var(--brand-2);
+    color: #fff;
+  }
   .banner {
     display: flex;
     gap: 10px;
@@ -235,6 +253,12 @@
     margin: 0 0 12px;
   }
   .section-head h2 { font-size: 1rem; font-weight: 700; letter-spacing: -.015em; margin: 0; }
+  .history-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
   .range-wrap { display: flex; align-items: center; gap: 8px; }
   .range-label { font-size: .8rem; color: var(--muted); font-weight: 500; }
   .seg {
@@ -340,13 +364,23 @@
 
     <div class="section-head">
       <h2>Riwayat</h2>
-      <div class="range-wrap">
-        <span class="range-label">Rentang waktu:</span>
-        <div class="seg" id="range">
-          <button type="button" id="range-dec" title="Kurangi 1 jam" aria-label="Kurangi 1 jam">−</button>
-          <select id="range-select" aria-label="Pilih rentang waktu 1 sampai 24 jam"></select>
-          <button type="button" id="range-inc" title="Tambah 1 jam" aria-label="Tambah 1 jam">+</button>
+      <div class="history-tools">
+        <div class="range-wrap">
+          <span class="range-label">Rentang waktu:</span>
+          <div class="seg" id="range">
+            <button type="button" id="range-dec" title="Kurangi 1 jam" aria-label="Kurangi 1 jam">−</button>
+            <select id="range-select" aria-label="Pilih rentang waktu 1 sampai 24 jam"></select>
+            <button type="button" id="range-inc" title="Tambah 1 jam" aria-label="Tambah 1 jam">+</button>
+          </div>
         </div>
+        <button id="btn-excel" class="btn-excel" type="button" title="Unduh data riwayat ke file Excel (.xlsx)">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Download Excel</span>
+        </button>
       </div>
     </div>
     <div class="charts" id="charts"></div>
@@ -433,6 +467,8 @@ function ago(ms) {
 }
 function pad2(n) { return String(n).padStart(2, "0"); }
 function hhmm(t) { const d = new Date(t); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+function hhmmss(t) { const d = new Date(t); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds()); }
+function ymd(t) { const d = new Date(t); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
 
 function info(b) {
   const rows = state.rows[b.id];
@@ -472,6 +508,108 @@ async function load(full) {
   if (full && !errs.length) state.loadedH = state.rangeH;
   $("error").textContent = errs.length ? "Gagal memuat: " + errs.join("; ") : "";
   render();
+}
+
+// ---------- export excel ----------
+function statusLabel(val, key) {
+  if (typeof val !== "number") return "–";
+  const res = check(val, CONFIG.metrics[key]);
+  return res.level === "ok" ? "Ideal" : res.text;
+}
+
+function downloadExcel() {
+  const t1 = Date.now();
+  const t0 = t1 - state.rangeH * 3600e3;
+  const targetBoards = state.focus
+    ? CONFIG.boards.filter(b => b.id === state.focus)
+    : CONFIG.boards;
+
+  const detailRows = [];
+  const summaryRows = [];
+
+  targetBoards.forEach(b => {
+    const rows = state.rows[b.id].filter(r => r.ts >= t0);
+    const temps = rows.filter(r => typeof r.temp === "number").map(r => r.temp);
+    const hums  = rows.filter(r => typeof r.hum === "number").map(r => r.hum);
+    const { last, online } = info(b);
+
+    summaryRows.push({
+      "Titik": b.name,
+      "Status Board": !last ? "Belum ada data" : (online ? "Online" : "Offline"),
+      "Jumlah Data": rows.length,
+      "Suhu Terakhir (°C)": last && typeof last.temp === "number" ? +last.temp.toFixed(1) : "",
+      "Rata-rata Suhu (°C)": temps.length ? +(temps.reduce((a, c) => a + c, 0) / temps.length).toFixed(1) : "",
+      "Suhu Min (°C)": temps.length ? +Math.min(...temps).toFixed(1) : "",
+      "Suhu Maks (°C)": temps.length ? +Math.max(...temps).toFixed(1) : "",
+      "Kelembapan Terakhir (%)": last && typeof last.hum === "number" ? Math.round(last.hum) : "",
+      "Rata-rata Kelembapan (%)": hums.length ? Math.round(hums.reduce((a, c) => a + c, 0) / hums.length) : "",
+      "Kelembapan Min (%)": hums.length ? Math.round(Math.min(...hums)) : "",
+      "Kelembapan Maks (%)": hums.length ? Math.round(Math.max(...hums)) : "",
+      "Pembaruan Terakhir": last ? `${ymd(last.ts)} ${hhmmss(last.ts)}` : "",
+    });
+
+    rows.forEach(r => {
+      detailRows.push({
+        _ts: r.ts,
+        "Tanggal": ymd(r.ts),
+        "Waktu": hhmmss(r.ts),
+        "Titik": b.name,
+        "Suhu Udara (°C)": typeof r.temp === "number" ? +r.temp.toFixed(1) : "",
+        "Status Suhu": statusLabel(r.temp, "temp"),
+        "Kelembapan Udara (%)": typeof r.hum === "number" ? Math.round(r.hum) : "",
+        "Status Kelembapan": statusLabel(r.hum, "hum"),
+      });
+    });
+  });
+
+  if (!detailRows.length) {
+    alert(`Belum ada data pada rentang ${state.rangeH} jam terakhir untuk diunduh.`);
+    return;
+  }
+
+  detailRows.sort((a, b) => a._ts - b._ts);
+  const cleanDetails = detailRows.map(({ _ts, ...rest }) => rest);
+
+  const scope = state.focus
+    ? targetBoards[0].name.replace(/\s+/g, "_")
+    : "Semua_Titik";
+  const stamp = `${ymd(t1)}_${pad2(new Date(t1).getHours())}${pad2(new Date(t1).getMinutes())}`;
+  const baseName = `Greenhouse_Kentang_${scope}_${state.rangeH}jam_${stamp}`;
+
+  if (typeof XLSX !== "undefined") {
+    const wb = XLSX.utils.book_new();
+
+    const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+    wsSummary["!cols"] = [
+      { wch: 12 }, { wch: 15 }, { wch: 13 },
+      { wch: 18 }, { wch: 19 }, { wch: 14 }, { wch: 15 },
+      { wch: 22 }, { wch: 23 }, { wch: 18 }, { wch: 19 },
+      { wch: 20 },
+    ];
+    XLSX.utils.book_append_sheet(wb, wsSummary, "Ringkasan");
+
+    const wsDetail = XLSX.utils.json_to_sheet(cleanDetails);
+    wsDetail["!cols"] = [
+      { wch: 12 }, { wch: 10 }, { wch: 10 },
+      { wch: 16 }, { wch: 16 }, { wch: 20 }, { wch: 18 },
+    ];
+    XLSX.utils.book_append_sheet(wb, wsDetail, "Data Riwayat");
+
+    XLSX.writeFile(wb, `${baseName}.xlsx`);
+  } else {
+    // Fallback CSV jika library SheetJS belum termuat
+    const headers = Object.keys(cleanDetails[0]);
+    const csv = [
+      headers.join(","),
+      ...cleanDetails.map(r => headers.map(h => `"${String(r[h]).replace(/"/g, '""')}"`).join(",")),
+    ].join("\r\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${baseName}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
 }
 
 // ---------- gauge ----------
@@ -738,6 +876,7 @@ $("range-select").addEventListener("change", e => setRange(+e.target.value));
 $("range-dec").addEventListener("click", () => setRange(state.rangeH - 1));
 $("range-inc").addEventListener("click", () => setRange(state.rangeH + 1));
 $("btn-refresh").addEventListener("click", () => load(false));
+$("btn-excel").addEventListener("click", downloadExcel);
 
 $("side-list").addEventListener("click", e => {
   const btn = e.target.closest("button[data-id]");
