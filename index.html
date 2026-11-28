@@ -4,20 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenhouse Kentang</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2315803d'/%3E%3Cpath d='M46 18C30 18 20 26 18 42c6-2 12-6 16-12-3 8-8 13-14 16 14 2 26-8 26-28z' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --line: #e2e8f0;
-    --brand: #0f766e;
-    --brand-2: #0d9488;
-    --brand-soft: #f0fdfa;
-    --brand-border: #99f6e4;
+    --bg: #e6f2ea;           /* background utama: hijau sage lembut */
+    --card: #ffffff;         /* kartu sensor & grafik: putih bersih */
+    --side-bg: #f3faf5;      /* panel sidebar kiri: hijau mint sangat muda */
+    --topbar-bg: #d4eddc;    /* bar atas Ringkasan: hijau pastel */
+    --banner-bg: #eef8f1;    /* bar status: hijau pucat */
+    --text: #0f2419;
+    --muted: #4b6b59;
+    --line: #cce3d4;
+    --brand: #15803d;        /* hijau utama */
+    --brand-2: #166534;      /* hijau tua gradasi */
+    --brand-soft: #dcfce7;
+    --brand-border: #86efac;
     --temp: #ea580c;
     --hum: #0284c7;
     --ok: #16a34a;
@@ -25,8 +29,8 @@
     --warn-text: #b45309;
     --bad: #dc2626;
     --off: #94a3b8;
-    --needle: #1e293b;
-    --shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+    --needle: #143324;
+    --shadow: 0 1px 3px rgba(15, 45, 28, .07), 0 1px 2px rgba(15, 45, 28, .04);
     color-scheme: light;
   }
   * { box-sizing: border-box; }
@@ -72,6 +76,10 @@
     border-radius: 10px;
     box-shadow: var(--shadow);
   }
+  .side { background: var(--side-bg); }
+  .topbar { background: var(--topbar-bg); border-color: #b7dfc5; }
+  .banner { background: var(--banner-bg); border-color: #c6e6d1; }
+  .board { border-top: 3px solid var(--brand); }
 
   /* ---------- sidebar ---------- */
   .side { position: sticky; top: 14px; overflow: hidden; }
@@ -113,7 +121,7 @@
     text-align: left;
     transition: background .15s, border-color .15s;
   }
-  .side-list button:hover { background: #f8fafc; }
+  .side-list button:hover { background: #e8f5ec; }
   .side-list button.active {
     background: var(--brand-soft);
     border-color: var(--brand-border);
@@ -121,7 +129,7 @@
     font-weight: 600;
   }
   .side-hint { font-size: .72rem; color: var(--muted); margin: 0 0 2px; }
-  .board.focus { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(15, 118, 110, .2); }
+  .board.focus { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(21, 128, 61, .22); }
   .legend span { transition: opacity .15s; }
   .side-stat {
     display: flex;
@@ -158,7 +166,7 @@
     cursor: pointer;
     transition: background .15s, border-color .15s;
   }
-  button:hover, select:hover { background: #f8fafc; border-color: #cbd5e1; }
+  button:hover, select:hover { background: #f3faf5; border-color: #9fd3b3; }
   button:disabled { opacity: .45; cursor: not-allowed; }
   .banner {
     display: flex;
@@ -196,7 +204,7 @@
   .z-ok { stroke: var(--ok); }
   .z-warn { stroke: var(--warn); }
   .z-bad { stroke: var(--bad); }
-  .z-off { stroke: #e2e8f0; }
+  .z-off { stroke: #dcebe1; }
   .needle { stroke: var(--needle); stroke-width: 2.5; stroke-linecap: round; }
   .hub { fill: var(--needle); }
   .g-val { font-size: 20px; font-weight: 700; fill: var(--text); }
@@ -279,7 +287,7 @@
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, .12);
+    box-shadow: 0 4px 12px rgba(15, 45, 28, .12);
     padding: 8px 11px;
     font-size: .78rem;
     min-width: 175px;
