@@ -215,7 +215,7 @@
   }
   .err { color: var(--bad); margin: 0 0 12px; font-size: .84rem; }
 
-  /* ---------- status pill on board & analysis ---------- */
+  /* ---------- status pill on board ---------- */
   .status-pill {
     display: inline-flex;
     align-items: center;
@@ -263,6 +263,28 @@
   }
   .card-title { font-weight: 600; font-size: .92rem; display: flex; align-items: center; gap: 6px; }
   .state { color: var(--muted); font-size: .78rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .board-status-box {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #f3faf5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: .8rem;
+  }
+  .board-status-box.ok { background: var(--ok-bg); border-color: var(--ok-border); }
+  .board-status-box.warn { background: var(--warn-bg); border-color: var(--warn-border); }
+  .board-status-box.bad { background: var(--bad-bg); border-color: var(--bad-border); }
+  .board-status-label { font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+  .board-status-label.ok { color: var(--brand-2); }
+  .board-status-label.warn { color: var(--warn-text); }
+  .board-status-label.bad { color: var(--bad); }
+  .board-status-detail { color: var(--text); font-size: .78rem; }
+
   .gauges {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -297,89 +319,49 @@
   .g-sub.warn { color: var(--warn-text); font-weight: 500; }
   .g-sub.bad { color: var(--bad); font-weight: 500; }
 
-  /* ---------- analysis & recommendation section ---------- */
+  /* ---------- recommendation & overall sections ---------- */
+  .section-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: var(--topbar-bg);
+    border: 1px solid #b7dfc5;
+    border-radius: 8px;
+    padding: 9px 14px;
+    margin-bottom: 12px;
+  }
+  .section-bar h2 {
+    margin: 0;
+    font-size: .95rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+  .section-bar span {
+    font-size: .78rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
   .analysis-wrap {
     display: grid;
-    gap: 14px;
+    gap: 18px;
     margin-bottom: 24px;
     scroll-margin-top: 16px;
   }
   .analysis-card {
     padding: 16px 18px;
   }
-  .sec-title {
-    margin: 0 0 4px;
-    font-size: .98rem;
-    font-weight: 700;
-    letter-spacing: -.01em;
-  }
   .sec-sub {
     margin: 0 0 12px;
     font-size: .82rem;
     color: var(--muted);
   }
-  .setpoint-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  .setpoint-box {
-    background: #f3faf5;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 10px 12px;
-  }
-  .setpoint-box span {
-    display: block;
-    font-size: .75rem;
-    color: var(--muted);
-    margin-bottom: 2px;
-  }
-  .setpoint-box b {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--brand-2);
-  }
-
-  .point-analysis-list {
-    display: grid;
-    gap: 8px;
-  }
-  .point-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    border: 1px solid var(--line);
-    background: #fafdfb;
-  }
-  .point-row.ok { background: #f4fbf6; border-color: #c8ebd3; }
-  .point-row.warn { background: #fffbeb; border-color: #fde68a; }
-  .point-row.bad { background: #fef2f2; border-color: #fecaca; }
-  .point-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .point-name { font-weight: 700; min-width: 58px; }
-  .point-reading { font-size: .84rem; font-weight: 600; color: var(--text); }
-  .point-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
   .rec-split {
     display: grid;
     grid-template-columns: 1fr;
     gap: 12px;
-    margin-top: 10px;
   }
   @media (min-width: 960px) {
     .rec-split { grid-template-columns: 1fr 1fr; }
@@ -390,7 +372,7 @@
     padding: 12px 14px;
     background: #fafdfb;
   }
-  .rec-box h4 {
+  .rec-box h3 {
     margin: 0 0 8px;
     font-size: .86rem;
     font-weight: 700;
@@ -411,10 +393,15 @@
     font-size: .79rem;
     color: var(--muted);
   }
+  .rec-empty {
+    margin: 0;
+    font-size: .83rem;
+    color: var(--muted);
+  }
 
   .overall-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 10px;
   }
   .overall-box {
@@ -423,14 +410,14 @@
     padding: 12px 14px;
     background: #fafdfb;
   }
-  .overall-box h4 {
+  .overall-box h3 {
     margin: 0 0 6px;
-    font-size: .83rem;
+    font-size: .84rem;
     font-weight: 700;
     color: var(--brand-2);
   }
   .overall-big {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     font-weight: 700;
     margin: 2px 0;
   }
@@ -600,33 +587,20 @@
     <div class="boards" id="boards"></div>
 
     <div class="analysis-wrap" id="analysis-section">
-      <section class="card analysis-card">
-        <h2 class="sec-title">1. Analisis Setiap Titik Sensor</h2>
-        <p class="sec-sub">Hasil pengukuran tiap titik dibandingkan dengan setpoint acuan suhu 18–22 °C dan kelembapan udara 70–85%.</p>
-
-        <div class="setpoint-grid">
-          <div class="setpoint-box">
-            <span>Setpoint Suhu Udara</span>
-            <b>18–22 °C</b>
-          </div>
-          <div class="setpoint-box">
-            <span>Setpoint Kelembapan Udara</span>
-            <b>70–85%</b>
-          </div>
-        </div>
-
-        <div class="point-analysis-list" id="point-analysis-list"></div>
-      </section>
-
       <section class="card analysis-card" id="recommendations">
-        <h2 class="sec-title">2 &amp; 3. Rekomendasi Tindakan &amp; Kombinasi Suhu – RH</h2>
-        <p class="sec-sub">Saran pengelolaan lingkungan berdasarkan kondisi suhu, kelembapan udara, serta kombinasi keduanya secara bersamaan.</p>
+        <div class="section-bar">
+          <h2>Rekomendasi Tindakan</h2>
+          <span>Setpoint: Suhu 18–22 °C · RH 70–85%</span>
+        </div>
+        <p class="sec-sub">Arahan pemeriksaan dan tindakan berdasarkan kondisi suhu, kelembapan udara (RH), serta kombinasi keduanya.</p>
         <div id="rec-content"></div>
       </section>
 
-      <section class="card analysis-card">
-        <h2 class="sec-title">4. Analisis Keseluruhan Greenhouse</h2>
-        <p class="sec-sub">Indikator gabungan seluruh titik sensor aktif untuk memantau rata-rata dan sebaran ekstrem di greenhouse.</p>
+      <section class="card analysis-card" id="overall-section">
+        <div class="section-bar">
+          <h2>Keseluruhan Greenhouse</h2>
+          <span id="overall-active-count">0 titik aktif</span>
+        </div>
         <div class="overall-grid" id="overall-analysis"></div>
       </section>
     </div>
@@ -752,7 +726,7 @@ function worst(levels) {
   return levels.includes("bad") ? "bad" : levels.includes("warn") ? "warn" : "ok";
 }
 
-// Analisis 4 hasil status per titik sesuai gambar (Normal, Suhu tinggi · RH rendah, RH tinggi, Suhu rendah · RH rendah, dll.)
+// Analisis status titik sesuai 4 pola & kondisi suhu/RH
 function analyzePoint(last, online) {
   if (!online || !last) {
     return { active: false, label: "Menunggu data", level: "off", tInfo: null, hInfo: null };
@@ -774,10 +748,9 @@ function analyzePoint(last, online) {
 
   const label = tags.length ? tags.join(" · ") : "Normal";
 
-  // Warna disesuaikan dengan hasil analisis (4 pola utama + urgensi)
   let level = "ok";
   if (tInfo.state === "high" && hInfo.state === "low") {
-    level = "bad"; // merah seperti pada contoh gambar
+    level = "bad";
   } else if (tags.length > 0) {
     level = worst([tInfo.level, hInfo.level]) === "bad" ? "bad" : "warn";
   }
@@ -941,7 +914,7 @@ function gauge(key, value, active, level) {
   return s + `</svg>`;
 }
 
-// ---------- rekomendasi sesuai no. 2 & no. 3 pada gambar ----------
+// ---------- Rekomendasi Tindakan (aturan kondisi terpisah & kombinasi) ----------
 function tempAdvice(tState) {
   if (tState === "low") {
     return "Periksa kondisi ventilasi dan kurangi masuknya udara luar yang terlalu dingin jika memungkinkan.";
@@ -988,11 +961,8 @@ function comboAdvice(tState, hState) {
   return { tLabel, hLabel, text };
 }
 
-function renderPointAnalysisAndRecommendations() {
-  const pointListEl = $("point-analysis-list");
+function renderRecommendations() {
   const recEl = $("rec-content");
-
-  const pointCards = [];
   const tempLines = [];
   const humLines = [];
   const comboLines = [];
@@ -1003,24 +973,7 @@ function renderPointAnalysisAndRecommendations() {
   CONFIG.boards.forEach(b => {
     const { last, online } = info(b);
     const an = analyzePoint(last, online);
-
-    const tStr = last && typeof last.temp === "number" ? `${fmt(last.temp, "temp")} °C` : "– °C";
-    const hStr = last && typeof last.hum === "number" ? `${fmt(last.hum, "hum")}%` : "–%";
-
-    if (!an.active) {
-      pointCards.push(`
-        <div class="point-row">
-          <div class="point-left">
-            <span class="point-name">${b.name}</span>
-            <span class="point-reading">${tStr} / ${hStr}</span>
-          </div>
-          <div class="point-right">
-            <span class="status-pill"><i class="dot"></i>${an.label}</span>
-          </div>
-        </div>
-      `);
-      return;
-    }
+    if (!an.active) return;
 
     anyActive = true;
     if (an.label !== "Normal") {
@@ -1028,17 +981,8 @@ function renderPointAnalysisAndRecommendations() {
       worstOverall = worst([worstOverall, an.level]);
     }
 
-    pointCards.push(`
-      <div class="point-row ${an.level}">
-        <div class="point-left">
-          <span class="point-name">${b.name}</span>
-          <span class="point-reading">${tStr} / ${hStr}</span>
-        </div>
-        <div class="point-right">
-          <span class="status-pill ${an.level}"><i class="dot ${an.level}"></i>${an.label}</span>
-        </div>
-      </div>
-    `);
+    const tStr = typeof last.temp === "number" ? `${fmt(last.temp, "temp")} °C` : "– °C";
+    const hStr = typeof last.hum === "number" ? `${fmt(last.hum, "hum")}%` : "–%";
 
     tempLines.push(`
       <div class="rec-item-line">
@@ -1063,8 +1007,6 @@ function renderPointAnalysisAndRecommendations() {
     `);
   });
 
-  pointListEl.innerHTML = pointCards.join("");
-
   const badge = $("nav-rec-badge");
   const navDot = $("nav-rec-dot");
   badge.textContent = String(abnormalCount);
@@ -1080,23 +1022,23 @@ function renderPointAnalysisAndRecommendations() {
   }
 
   if (!anyActive) {
-    recEl.innerHTML = `<p class="rec-empty">Belum ada data sensor aktif. Rekomendasi suhu, kelembapan udara, dan kombinasi Suhu–RH akan muncul otomatis setelah data masuk.</p>`;
+    recEl.innerHTML = `<p class="rec-empty">Belum ada data sensor aktif. Rekomendasi tindakan untuk suhu, kelembapan udara, dan kombinasi keduanya akan muncul otomatis setelah data masuk.</p>`;
     return;
   }
 
   recEl.innerHTML = `
     <div class="rec-split">
       <div class="rec-box">
-        <h4>A. Rekomendasi Suhu Udara (Acuan 18–22 °C)</h4>
+        <h3>Suhu Udara (Ideal 18–22 °C)</h3>
         ${tempLines.join("")}
       </div>
       <div class="rec-box">
-        <h4>B. Rekomendasi Kelembapan Udara (Acuan 70–85%)</h4>
+        <h3>Kelembapan Udara (Ideal 70–85%)</h3>
         ${humLines.join("")}
       </div>
     </div>
     <div class="rec-box" style="margin-top:12px;">
-      <h4>Kombinasi Kondisi Suhu &amp; RH Secara Bersamaan</h4>
+      <h3>Kombinasi Suhu &amp; Kelembapan Udara (RH)</h3>
       ${comboLines.join("")}
     </div>
     <div class="rec-note">
@@ -1105,7 +1047,7 @@ function renderPointAnalysisAndRecommendations() {
   `;
 }
 
-// ---------- 4. Analisis Keseluruhan Greenhouse ----------
+// ---------- Keseluruhan Greenhouse ----------
 function renderOverallAnalysis() {
   const el = $("overall-analysis");
   const activePoints = [];
@@ -1118,22 +1060,24 @@ function renderOverallAnalysis() {
     }
   });
 
+  $("overall-active-count").textContent = `${activePoints.length} / ${CONFIG.boards.length} titik aktif`;
+
   if (!activePoints.length) {
     el.innerHTML = `
       <div class="overall-box">
-        <h4>A. Rata-rata Suhu &amp; Kelembapan</h4>
+        <h3>Rata-rata Suhu dan Kelembapan</h3>
         <div class="overall-big">T<sub>avg</sub> = – °C · RH<sub>avg</sub> = –%</div>
-        <div class="overall-sub">Menunggu pembacaan sensor aktif</div>
+        <div class="overall-sub">Menunggu data sensor aktif</div>
       </div>
       <div class="overall-box">
-        <h4>B. Suhu Tertinggi &amp; Terendah</h4>
+        <h3>Suhu Tertinggi dan Terendah</h3>
         <div class="overall-big">Tertinggi: – · Terendah: –</div>
-        <div class="overall-sub">Area terpanas dan terdingin</div>
+        <div class="overall-sub">Area suhu tertinggi dan terendah</div>
       </div>
       <div class="overall-box">
-        <h4>C. RH Tertinggi &amp; Terendah</h4>
+        <h3>RH Tertinggi dan Terendah</h3>
         <div class="overall-big">Tertinggi: – · Terendah: –</div>
-        <div class="overall-sub">Area terlembap dan terkering</div>
+        <div class="overall-sub">Area RH tertinggi dan terendah</div>
       </div>
     `;
     return;
@@ -1149,17 +1093,17 @@ function renderOverallAnalysis() {
 
   el.innerHTML = `
     <div class="overall-box">
-      <h4>A. Rata-rata Suhu &amp; Kelembapan (${activePoints.length} titik aktif)</h4>
+      <h3>Rata-rata Suhu dan Kelembapan</h3>
       <div class="overall-big">T<sub>avg</sub> = ${tAvg.toFixed(1)} °C · RH<sub>avg</sub> = ${Math.round(hAvg)}%</div>
-      <div class="overall-sub">Acuan ideal: Suhu 18–22 °C · Kelembapan 70–85%</div>
+      <div class="overall-sub">Acuan: Suhu 18–22 °C · Kelembapan 70–85%</div>
     </div>
     <div class="overall-box">
-      <h4>B. Titik Suhu Tertinggi &amp; Terendah</h4>
+      <h3>Suhu Tertinggi dan Terendah</h3>
       <div class="overall-big">Tertinggi: ${tMax.name} (${tMax.temp.toFixed(1)} °C)</div>
       <div class="overall-sub">Terendah: ${tMin.name} (${tMin.temp.toFixed(1)} °C)</div>
     </div>
     <div class="overall-box">
-      <h4>C. Titik RH Tertinggi &amp; Terendah</h4>
+      <h3>RH Tertinggi dan Terendah</h3>
       <div class="overall-big">Tertinggi: ${hMax.name} (${Math.round(hMax.hum)}%)</div>
       <div class="overall-sub">Terendah: ${hMin.name} (${Math.round(hMin.hum)}%)</div>
     </div>
@@ -1192,12 +1136,31 @@ function renderBoards() {
       : `<span class="status-pill"><i class="dot"></i>${timeText}</span>`;
     const boardTone = an.active ? `is-${an.level}` : "is-off";
 
+    const detailParts = [];
+    if (an.active && typeof last.temp === "number") {
+      detailParts.push(`Suhu: ${fmt(last.temp, "temp")} °C (${an.tInfo.state === "ideal" ? "Ideal 18–22 °C" : an.tInfo.text})`);
+    }
+    if (an.active && typeof last.hum === "number") {
+      detailParts.push(`RH: ${fmt(last.hum, "hum")}% (${an.hInfo.state === "ideal" ? "Ideal 70–85%" : an.hInfo.text})`);
+    }
+
+    const insideStatusBox = an.active
+      ? `<div class="board-status-box ${an.level}">
+          <span class="board-status-label ${an.level}"><i class="dot ${an.level}"></i>Status: ${an.label}</span>
+          <span class="board-status-detail">${detailParts.join(" · ")}</span>
+        </div>`
+      : `<div class="board-status-box">
+          <span class="board-status-label"><i class="dot"></i>Status: ${timeText}</span>
+          <span class="board-status-detail">Menunggu data suhu &amp; kelembapan udara</span>
+        </div>`;
+
     return `<section class="card board ${boardTone}${state.focus === b.id ? " focus" : ""}" id="board-${b.id}">
       <div class="card-head">
         <span class="card-title">${b.name}</span>
         <span class="state">${statusBadge}${an.active ? `<span>${timeText}</span>` : ""}</span>
       </div>
       <div class="gauges">${gauges}</div>
+      ${insideStatusBox}
     </section>`;
   }).join("");
 }
@@ -1426,7 +1389,7 @@ function render() {
   renderSide();
   renderBanner();
   renderBoards();
-  renderPointAnalysisAndRecommendations();
+  renderRecommendations();
   renderOverallAnalysis();
   renderCharts();
   const nowStr = hhmmss(Date.now());
