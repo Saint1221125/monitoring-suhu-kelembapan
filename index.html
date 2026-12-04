@@ -687,6 +687,7 @@ function setRange(h) {
   if (next === state.rangeH) return;
   state.rangeH = next;
   syncRangeButtons();
+  renderOverallAnalysis();
   if (state.rangeH > state.loadedH) load(true);
   else renderCharts();
 }
@@ -1047,65 +1048,97 @@ function renderRecommendations() {
   `;
 }
 
-// ---------- Keseluruhan Greenhouse ----------
+// ---------- Keseluruhan Greenhouse (dari data riwayat sesuai rentang waktu) ----------
 function renderOverallAnalysis() {
   const el = $("overall-analysis");
-  const activePoints = [];
+  const t1 = Date.now();
+  const t0 = t1 - state.rangeH * 3600e3;
 
-  CONFIG.boards.forEach(b => {
-    const { last, online } = info(b);
-    if (!online || !last) return;
-    if (typeof last.temp === "number" && typeof last.hum === "number") {
-      activePoints.push({ name: b.name, temp: last.temp, hum: last.hum });
-    }
+  const targetBoards = state.focus
+    ? CONFIG.boards.filter(b => b.id === state.focus)
+    : CONFIG.boards;
+
+  const tempSamples = [];
+  const humSamples = [];
+  let activeBoards = 0;
+
+  targetBoards.forEach(b => {
+    const rowsInRange = state.rows[b.id].filter(r => r.ts >= t0);
+    const hasTemp = rowsInRange.some(r => typeof r.temp === "number");
+    const hasHum  = rowsInRange.some(r => typeof r.hum === "number");
+    if (hasTemp || hasHum) activeBoards++;
+
+    rowsInRange.forEach(r => {
+      if (typeof r.temp === "number") {
+        tempSamples.push({ name: b.name, val: r.temp, ts: r.ts });
+      }
+      if (typeof r.hum === "number") {
+        humSamples.push({ name: b.name, val: r.hum, ts: r.ts });
+      }
+    });
   });
 
-  $("overall-active-count").textContent = `${activePoints.length} / ${CONFIG.boards.length} titik aktif`;
+  const scopeLabel = state.focus ? ` · ${targetBoards[0].name}` : "";
+  $("overall-active-count").textContent =
+    `Rentang ${state.rangeH} jam${scopeLabel} · ${tempSamples.length} data suhu / ${humSamples.length} data RH (${activeBoards}/${targetBoards.length} titik berdata)`;
 
-  if (!activePoints.length) {
+  if (!tempSamples.length && !humSamples.length) {
     el.innerHTML = `
       <div class="overall-box">
         <h3>Rata-rata Suhu dan Kelembapan</h3>
         <div class="overall-big">T<sub>avg</sub> = – °C · RH<sub>avg</sub> = –%</div>
-        <div class="overall-sub">Menunggu data sensor aktif</div>
+        <div class="overall-sub">Belum ada data pada rentang ${state.rangeH} jam terakhir</div>
       </div>
       <div class="overall-box">
         <h3>Suhu Tertinggi dan Terendah</h3>
         <div class="overall-big">Tertinggi: – · Terendah: –</div>
-        <div class="overall-sub">Area suhu tertinggi dan terendah</div>
+        <div class="overall-sub">Rentang ${state.rangeH} jam terakhir</div>
       </div>
       <div class="overall-box">
         <h3>RH Tertinggi dan Terendah</h3>
         <div class="overall-big">Tertinggi: – · Terendah: –</div>
-        <div class="overall-sub">Area RH tertinggi dan terendah</div>
+        <div class="overall-sub">Rentang ${state.rangeH} jam terakhir</div>
       </div>
     `;
     return;
   }
 
-  const tAvg = activePoints.reduce((s, p) => s + p.temp, 0) / activePoints.length;
-  const hAvg = activePoints.reduce((s, p) => s + p.hum, 0) / activePoints.length;
+  const tAvgStr = tempSamples.length
+    ? `${(tempSamples.reduce((s, x) => s + x.val, 0) / tempSamples.length).toFixed(1)} °C`
+    : "– °C";
+  const hAvgStr = humSamples.length
+    ? `${Math.round(humSamples.reduce((s, x) => s + x.val, 0) / humSamples.length)}%`
+    : "–%";
 
-  const tMax = activePoints.reduce((a, b) => (b.temp > a.temp ? b : a));
-  const tMin = activePoints.reduce((a, b) => (b.temp < a.temp ? b : a));
-  const hMax = activePoints.reduce((a, b) => (b.hum > a.hum ? b : a));
-  const hMin = activePoints.reduce((a, b) => (b.hum < a.hum ? b : a));
+  const tMax = tempSamples.length
+    ? tempSamples.reduce((a, b) => (b.val > a.val ? b : a))
+    : null;
+  const tMin = tempSamples.length
+    ? tempSamples.reduce((a, b) => (b.val < a.val ? b : a))
+    : null;
+
+  const hMax = humSamples.length
+    ? humSamples.reduce((a, b) => (b.val > a.val ? b : a))
+    : null;
+  const hMin = humSamples.length
+    ? humSamples.reduce((a, b) => (b.val < a.val ? b : a))
+    : null;
 
   el.innerHTML = `
     <div class="overall-box">
       <h3>Rata-rata Suhu dan Kelembapan</h3>
-      <div class="overall-big">T<sub>avg</sub> = ${tAvg.toFixed(1)} °C · RH<sub>avg</sub> = ${Math.round(hAvg)}%</div>
-      <div class="overall-sub">Acuan: Suhu 18–22 °C · Kelembapan 70–85%</div>
+      <div class="overall-big">T<sub>avg</sub> = ${tAvgStr} · RH<sub>avg</sub> = ${hAvgStr}</div>
+      <div class="overall-sub">Dari ${state.rangeH} jam terakhir · Ideal: 18–22 °C &amp; 70–85%</div>
     </div>
     <div class="overall-box">
       <h3>Suhu Tertinggi dan Terendah</h3>
-      <div class="overall-big">Tertinggi: ${tMax.name} (${tMax.temp.toFixed(1)} °C)</div>
-      <div class="overall-sub">Terendah: ${tMin.name} (${tMin.temp.toFixed(1)} °C)</div>
+      <div class="overall-big">${tMax ? `Tertinggi: ${fmt(tMax.val, "temp")} °C (${tMax.name})` : "Tertinggi: –"}</div>
+      <div class="overall-sub">${tMin ? `Terendah: ${fmt(tMin.val, "temp")} °C (${tMin.name} · ${hhmm(tMin.ts)})` : "Terendah: –"}${tMax ? ` · Maks ${hhmm(tMax.ts)}` : ""}</div>
     </div>
     <div class="overall-box">
       <h3>RH Tertinggi dan Terendah</h3>
-      <div class="overall-big">Tertinggi: ${hMax.name} (${Math.round(hMax.hum)}%)</div>
-      <div class="overall-sub">Terendah: ${hMin.name} (${Math.round(hMin.hum)}%)</div>
+      <div class="overall-big">${hMax ? `Tertinggi: ${fmt(hMax.val, "hum")}% (${hMax.name})` : "Tertinggi: –"}</div>
+      <div class="overall-sub">${hMin ? `Terendah: ${fmt(hMin.val, "hum")}% (${hMin.name} · ${hhmm(hMin.ts)})` : "Terendah: –"}${hMax ? ` · Maks ${hhmm(hMax.ts)}` : ""}</div>
     </div>
   `;
 }
@@ -1409,6 +1442,7 @@ $("side-list").addEventListener("click", e => {
   state.focus = state.focus === id ? null : id;
   renderSide();
   renderBoards();
+  renderOverallAnalysis();
   renderCharts();
   if (state.focus) {
     const card = $("board-" + state.focus);
