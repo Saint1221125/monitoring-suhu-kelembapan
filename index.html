@@ -599,7 +599,16 @@
       <section class="card analysis-card" id="overall-section">
         <div class="section-bar">
           <h2>Keseluruhan Greenhouse</h2>
-          <span id="overall-active-count">0 titik aktif</span>
+          <div class="history-tools">
+            <span id="overall-active-count">0 titik aktif</span>
+            <div class="range-wrap">
+              <div class="seg" id="overall-range">
+                <button type="button" id="overall-range-dec" title="Kurangi 1 jam" aria-label="Kurangi 1 jam">−</button>
+                <select id="overall-range-select" aria-label="Pilih rentang waktu keseluruhan 1 sampai 24 jam"></select>
+                <button type="button" id="overall-range-inc" title="Tambah 1 jam" aria-label="Tambah 1 jam">+</button>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="overall-grid" id="overall-analysis"></div>
       </section>
@@ -646,7 +655,7 @@ const CONFIG = {
   sendIntervalMin: 1,
   offlineAfterMs: 5 * 60 * 1000,
 
-  // Setpoint ideal sesuai gambar: Suhu 18–22 °C, Kelembapan (RH) 70–85%
+  // Setpoint ideal: Suhu 18–22 °C, Kelembapan (RH) 70–85%
   metrics: {
     temp: { label: "Suhu Udara",       unit: "°C", ok: [18, 22], warn: [14, 26] },
     hum:  { label: "Kelembapan Udara", unit: "%",  ok: [70, 85], warn: [60, 92] },
@@ -670,17 +679,21 @@ CONFIG.boards.forEach(b => state.rows[b.id] = []);
 const $ = id => document.getElementById(id);
 
 function initRangeControl() {
-  const sel = $("range-select");
-  sel.innerHTML = Array.from({ length: 24 }, (_, i) => {
+  const optionsHtml = Array.from({ length: 24 }, (_, i) => {
     const h = i + 1;
     return `<option value="${h}"${h === state.rangeH ? " selected" : ""}>${h} jam</option>`;
   }).join("");
+  $("range-select").innerHTML = optionsHtml;
+  $("overall-range-select").innerHTML = optionsHtml;
   syncRangeButtons();
 }
 function syncRangeButtons() {
   $("range-select").value = String(state.rangeH);
+  $("overall-range-select").value = String(state.rangeH);
   $("range-dec").disabled = state.rangeH <= 1;
   $("range-inc").disabled = state.rangeH >= 24;
+  $("overall-range-dec").disabled = state.rangeH <= 1;
+  $("overall-range-inc").disabled = state.rangeH >= 24;
 }
 function setRange(h) {
   const next = Math.min(24, Math.max(1, h));
@@ -727,7 +740,6 @@ function worst(levels) {
   return levels.includes("bad") ? "bad" : levels.includes("warn") ? "warn" : "ok";
 }
 
-// Analisis status titik sesuai 4 pola & kondisi suhu/RH
 function analyzePoint(last, online) {
   if (!online || !last) {
     return { active: false, label: "Menunggu data", level: "off", tInfo: null, hInfo: null };
@@ -915,7 +927,7 @@ function gauge(key, value, active, level) {
   return s + `</svg>`;
 }
 
-// ---------- Rekomendasi Tindakan (aturan kondisi terpisah & kombinasi) ----------
+// ---------- Rekomendasi Tindakan ----------
 function tempAdvice(tState) {
   if (tState === "low") {
     return "Periksa kondisi ventilasi dan kurangi masuknya udara luar yang terlalu dingin jika memungkinkan.";
@@ -1048,7 +1060,7 @@ function renderRecommendations() {
   `;
 }
 
-// ---------- Keseluruhan Greenhouse (dari data riwayat sesuai rentang waktu) ----------
+// ---------- Keseluruhan Greenhouse ----------
 function renderOverallAnalysis() {
   const el = $("overall-analysis");
   const t1 = Date.now();
@@ -1080,7 +1092,7 @@ function renderOverallAnalysis() {
 
   const scopeLabel = state.focus ? ` · ${targetBoards[0].name}` : "";
   $("overall-active-count").textContent =
-    `Rentang ${state.rangeH} jam${scopeLabel} · ${tempSamples.length} data suhu / ${humSamples.length} data RH (${activeBoards}/${targetBoards.length} titik berdata)`;
+    `${tempSamples.length} data suhu / ${humSamples.length} data RH (${activeBoards}/${targetBoards.length} titik${scopeLabel})`;
 
   if (!tempSamples.length && !humSamples.length) {
     el.innerHTML = `
@@ -1128,7 +1140,7 @@ function renderOverallAnalysis() {
     <div class="overall-box">
       <h3>Rata-rata Suhu dan Kelembapan</h3>
       <div class="overall-big">T<sub>avg</sub> = ${tAvgStr} · RH<sub>avg</sub> = ${hAvgStr}</div>
-      <div class="overall-sub">Dari ${state.rangeH} jam terakhir · Ideal: 18–22 °C &amp; 70–85%</div>
+      <div class="overall-sub">Rentang ${state.rangeH} jam terakhir · Ideal: 18–22 °C &amp; 70–85%</div>
     </div>
     <div class="overall-box">
       <h3>Suhu Tertinggi dan Terendah</h3>
@@ -1148,14 +1160,12 @@ function renderBoards() {
   $("boards").innerHTML = CONFIG.boards.map(b => {
     const { last, online, age } = info(b);
     const an = analyzePoint(last, online);
-    let lv = [];
 
     const gauges = KEYS.map(key => {
       const cfg = CONFIG.metrics[key];
       const has = last && typeof last[key] === "number";
       const active = !!(has && online);
       const res = active ? check(last[key], cfg) : { level: "", text: "" };
-      if (active) lv.push(res.level);
       return `<div class="g">
         ${gauge(key, has ? last[key] : 0, active, res.level)}
         <div class="g-label">${ICONS[key]}<span>${cfg.label}</span></div>
@@ -1464,6 +1474,9 @@ $("btn-excel").addEventListener("click", downloadExcel);
 $("range-dec").addEventListener("click", () => setRange(state.rangeH - 1));
 $("range-inc").addEventListener("click", () => setRange(state.rangeH + 1));
 $("range-select").addEventListener("change", e => setRange(Number(e.target.value)));
+$("overall-range-dec").addEventListener("click", () => setRange(state.rangeH - 1));
+$("overall-range-inc").addEventListener("click", () => setRange(state.rangeH + 1));
+$("overall-range-select").addEventListener("change", e => setRange(Number(e.target.value)));
 
 let resizeTimer;
 window.addEventListener("resize", () => {
