@@ -11,49 +11,46 @@
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
 <style>
   :root {
-    --bg: #e4f1e8;
+    --bg: #eef5f0;
     --card: #ffffff;
-    --side-bg: #f4fbf6;
-    --topbar-bg: #d2ecdb;
-    --banner-bg: #eef8f1;
-    --text: #0f2419;
-    --muted: #4a6a58;
-    --line: #c9e2d2;
+    --side-bg: #f7fbf8;
+    --header-bg: #e3f0e7;
+    --text: #14261d;
+    --muted: #587264;
+    --line: #d4e5da;
     --brand: #15803d;
     --brand-2: #166534;
-    --brand-soft: #dcfce7;
-    --brand-border: #86efac;
+    --brand-soft: #e6f6ec;
+    --brand-border: #9be0b5;
     --temp: #ea580c;
     --hum: #0284c7;
     --ok: #16a34a;
-    --ok-bg: #dcfce7;
-    --ok-border: #86efac;
+    --ok-bg: #eefaf2;
+    --ok-border: #b7ebc8;
     --warn: #d97706;
     --warn-text: #b45309;
-    --warn-bg: #fef3c7;
+    --warn-bg: #fffbeb;
     --warn-border: #fde68a;
     --bad: #dc2626;
-    --bad-bg: #fee2e2;
+    --bad-bg: #fef2f2;
     --bad-border: #fecaca;
     --off: #94a3b8;
-    --needle: #143324;
-    --shadow: 0 2px 6px rgba(15, 45, 28, .06), 0 1px 2px rgba(15, 45, 28, .04);
+    --needle: #1e293b;
+    --shadow: 0 1px 2px rgba(20, 38, 29, .05);
     color-scheme: light;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: radial-gradient(circle at top right, #edf7f0 0%, var(--bg) 55%, #dcece2 100%);
-    min-height: 100vh;
+    background: var(--bg);
     color: var(--text);
-    font: 13.5px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 14px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* ---------- icons ---------- */
   .ico {
     width: 15px;
     height: 15px;
@@ -64,14 +61,13 @@
   .ico-temp { color: var(--temp); }
   .ico-hum { color: var(--hum); }
 
-  /* ---------- layout ---------- */
   .app {
     display: grid;
-    grid-template-columns: 250px minmax(0, 1fr);
-    gap: 16px;
-    padding: 14px;
+    grid-template-columns: 244px minmax(0, 1fr);
+    gap: 18px;
+    padding: 18px;
     align-items: start;
-    max-width: 1600px;
+    max-width: 1520px;
     margin: 0 auto;
   }
 
@@ -81,27 +77,24 @@
     border-radius: 12px;
     box-shadow: var(--shadow);
   }
-  .side { background: var(--side-bg); overflow: hidden; }
-  @media (min-width: 900px) {
-    .side { position: sticky; top: 14px; }
-  }
-  .topbar { background: var(--topbar-bg); border-color: #b5dec4; }
-  .banner { background: var(--banner-bg); border-color: #c5e6d0; }
-  .board { border-top: 3px solid var(--brand); }
 
   /* ---------- sidebar ---------- */
+  .side { background: var(--side-bg); overflow: hidden; }
+  @media (min-width: 900px) {
+    .side { position: sticky; top: 18px; }
+  }
   .brand {
-    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    background: var(--brand);
     color: #fff;
     padding: 16px 18px;
   }
-  .brand b { display: block; font-size: 1.06rem; font-weight: 700; letter-spacing: -.015em; }
-  .brand span { font-size: .78rem; opacity: .92; }
-  .side-body { padding: 15px 16px 17px; }
+  .brand b { display: block; font-size: 1.05rem; font-weight: 700; letter-spacing: -.01em; }
+  .brand span { font-size: .78rem; opacity: .9; }
+  .side-body { padding: 14px 16px 16px; }
   .side-title {
     font-size: .68rem;
     font-weight: 700;
-    letter-spacing: .07em;
+    letter-spacing: .08em;
     text-transform: uppercase;
     color: var(--muted);
     margin: 0 0 6px;
@@ -109,9 +102,9 @@
   .side-divider {
     height: 1px;
     background: var(--line);
-    margin: 13px 0;
+    margin: 14px 0;
   }
-  .side-list { list-style: none; margin: 0 0 8px; padding: 0; }
+  .side-list { list-style: none; margin: 0 0 6px; padding: 0; }
   .side-list button {
     display: flex;
     align-items: center;
@@ -123,13 +116,13 @@
     border-radius: 8px;
     background: transparent;
     color: var(--text);
-    font-size: .82rem;
+    font-size: .83rem;
     font-weight: 500;
     text-align: left;
     line-height: 1.3;
-    transition: background .15s, border-color .15s, color .15s;
+    transition: background .15s, border-color .15s;
   }
-  .side-list button:hover { background: #e6f4ea; }
+  .side-list button:hover { background: #eaf4ed; }
   .side-list button.active {
     background: var(--brand-soft);
     border-color: var(--brand-border);
@@ -142,54 +135,28 @@
     font-weight: 700;
     padding: 1px 7px;
     border-radius: 999px;
-    background: #e2eee6;
+    background: #e3eee7;
     color: var(--muted);
   }
-  .side-badge.warn { background: var(--warn-bg); color: var(--warn-text); }
-  .side-badge.bad { background: var(--bad-bg); color: var(--bad); }
-  .side-badge.ok { background: var(--ok-bg); color: var(--brand); }
+  .side-badge.warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+  .side-badge.bad { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad-border); }
+  .side-badge.ok { background: var(--ok-bg); color: var(--brand-2); border: 1px solid var(--ok-border); }
 
-  .side-hint { font-size: .71rem; color: var(--muted); margin: 0; }
-  .btn-reset-filter {
+  .side-hint { font-size: .72rem; color: var(--muted); margin: 2px 0 0; }
+  .btn-reset {
     margin-top: 8px;
     width: 100%;
     font-size: .78rem;
     font-weight: 600;
     color: var(--brand-2);
-    background: #eaf6ee;
-    border-color: #b7dfc5;
-    padding: 5px 10px;
-  }
-  .btn-reset-filter:hover { background: var(--brand-soft); }
-
-  .board.focus { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(21, 128, 61, .2); }
-  .legend button {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    background: transparent;
-    padding: 2px 8px;
-    font-size: .77rem;
-    color: var(--muted);
-    font-weight: 500;
-    transition: opacity .15s, background .15s, border-color .15s;
-  }
-  .legend button:hover {
-    background: #eef8f1;
-    border-color: var(--line);
-    color: var(--text);
-  }
-  .legend button.active {
     background: var(--brand-soft);
     border-color: var(--brand-border);
-    color: var(--text);
-    font-weight: 700;
+    padding: 6px 10px;
   }
   .side-stat {
     display: flex;
     justify-content: space-between;
-    padding: 4px 0;
+    padding: 3px 0;
     font-size: .82rem;
     color: var(--muted);
   }
@@ -202,16 +169,18 @@
 
   /* ---------- topbar & banner ---------- */
   .topbar {
+    background: var(--header-bg);
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    padding: 12px 16px;
-    margin-bottom: 12px;
+    padding: 12px 18px;
+    margin-bottom: 14px;
   }
-  .topbar h1 { font-size: 1.06rem; font-weight: 700; letter-spacing: -.015em; margin: 0; }
+  .topbar h1 { font-size: 1.05rem; font-weight: 700; margin: 0; }
   .topbar .right { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .82rem; }
+
   button, select, input[type="date"] {
     font: inherit;
     color: var(--text);
@@ -222,14 +191,10 @@
     cursor: pointer;
     transition: background .15s, border-color .15s;
   }
-  input[type="date"] {
-    font-size: .82rem;
-    font-weight: 600;
-    padding: 4.5px 9px;
-    box-shadow: var(--shadow);
-  }
-  button:hover, select:hover, input[type="date"]:hover { background: #f3faf5; border-color: #9fd3b3; }
+  input[type="date"] { font-size: .82rem; font-weight: 500; }
+  button:hover, select:hover, input[type="date"]:hover { background: #f4faf6; border-color: #aacbb6; }
   button:disabled { opacity: .45; cursor: not-allowed; }
+
   .btn-excel {
     display: inline-flex;
     align-items: center;
@@ -240,63 +205,28 @@
     font-size: .82rem;
     font-weight: 600;
     padding: 6px 12px;
-    box-shadow: var(--shadow);
   }
-  .btn-excel:hover {
-    background: var(--brand-2);
-    border-color: var(--brand-2);
-    color: #fff;
-  }
+  .btn-excel:hover { background: var(--brand-2); border-color: var(--brand-2); color: #fff; }
+
   .banner {
     display: flex;
     gap: 10px;
     align-items: center;
-    padding: 10px 15px;
-    margin-bottom: 12px;
+    padding: 10px 16px;
+    margin-bottom: 14px;
     font-size: .84rem;
+    color: var(--text);
   }
-  .err { color: var(--bad); margin: 0 0 10px; font-size: .84rem; }
+  .err { color: var(--bad); margin: 0 0 12px; font-size: .84rem; }
 
-  /* ---------- status pill on board ---------- */
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: .74rem;
-    font-weight: 600;
-    padding: 2px 9px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: #f3faf5;
-    color: var(--muted);
-  }
-  .status-pill.ok {
-    background: var(--ok-bg);
-    border-color: var(--ok-border);
-    color: var(--brand-2);
-  }
-  .status-pill.warn {
-    background: var(--warn-bg);
-    border-color: var(--warn-border);
-    color: var(--warn-text);
-  }
-  .status-pill.bad {
-    background: var(--bad-bg);
-    border-color: var(--bad-border);
-    color: var(--bad);
-  }
-
-  /* ---------- board cards ---------- */
-  .boards { display: grid; gap: 14px; grid-template-columns: 1fr; margin-bottom: 20px; }
-  .boards.single-focus { grid-template-columns: minmax(0, 560px); justify-content: center; }
+  /* ---------- boards ---------- */
+  .boards { display: grid; gap: 16px; grid-template-columns: 1fr; margin-bottom: 24px; }
+  .boards.single-focus { grid-template-columns: minmax(0, 540px); justify-content: center; }
   @media (min-width: 1050px) {
     .boards:not(.single-focus) { grid-template-columns: 1fr 1fr; }
   }
-  .board { padding: 15px 18px 18px; transition: border-color .15s, box-shadow .15s; }
-  .board.is-ok { border-top-color: var(--ok); }
-  .board.is-warn { border-top-color: var(--warn); }
-  .board.is-bad { border-top-color: var(--bad); }
-  .board.is-off { border-top-color: var(--off); }
+  .board { padding: 16px 18px; }
+  .board.focus { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(21, 128, 61, .16); }
 
   .card-head {
     display: flex;
@@ -306,47 +236,42 @@
     gap: 8px;
     margin-bottom: 10px;
   }
-  .card-title { font-weight: 600; font-size: .92rem; display: flex; align-items: center; gap: 6px; }
-  .state { color: var(--muted); font-size: .78rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .board-status-box {
-    margin-top: 12px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    border: 1px solid var(--line);
-    background: #f3faf5;
-    display: flex;
-    justify-content: space-between;
+  .card-title { font-weight: 600; font-size: .94rem; display: flex; align-items: center; gap: 6px; }
+  .state { color: var(--muted); font-size: .78rem; display: flex; align-items: center; gap: 8px; }
+
+  .status-pill {
+    display: inline-flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: .8rem;
+    gap: 6px;
+    font-size: .74rem;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #f5f9f6;
+    color: var(--muted);
   }
-  .board-status-box.ok { background: var(--ok-bg); border-color: var(--ok-border); }
-  .board-status-box.warn { background: var(--warn-bg); border-color: var(--warn-border); }
-  .board-status-box.bad { background: var(--bad-bg); border-color: var(--bad-border); }
-  .board-status-label { font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
-  .board-status-label.ok { color: var(--brand-2); }
-  .board-status-label.warn { color: var(--warn-text); }
-  .board-status-label.bad { color: var(--bad); }
-  .board-status-detail { color: var(--text); font-size: .78rem; }
+  .status-pill.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--brand-2); }
+  .status-pill.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+  .status-pill.bad { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad); }
 
   .gauges {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
-    max-width: 440px;
+    max-width: 430px;
     margin: 0 auto;
   }
   .g { text-align: center; min-width: 0; }
-  .gauge { width: 100%; max-width: 185px; height: auto; display: block; margin: 0 auto; }
-  .z { fill: none; stroke-width: 9.5; stroke-linecap: butt; }
+  .gauge { width: 100%; max-width: 180px; height: auto; display: block; margin: 0 auto; }
+  .z { fill: none; stroke-width: 9; stroke-linecap: butt; }
   .z-bad-low  { stroke: #2563eb; }
   .z-low      { stroke: #f97316; }
   .z-ok       { stroke: #16a34a; }
   .z-high     { stroke: #eab308; }
   .z-bad-high { stroke: #dc2626; }
-  .z-off      { stroke: #dcebe1; }
-  .needle { stroke: var(--needle); stroke-width: 2.5; stroke-linecap: round; }
+  .z-off      { stroke: #e2ece6; }
+  .needle { stroke: var(--needle); stroke-width: 2.4; stroke-linecap: round; }
   .hub { fill: var(--needle); }
   .g-val { font-size: 20px; font-weight: 700; fill: var(--text); }
   .g-val.warn { fill: var(--warn-text); }
@@ -354,9 +279,9 @@
   .g-unit { font-size: 11px; font-weight: 500; fill: var(--muted); }
   .g-end { font-size: 9px; font-weight: 500; fill: var(--muted); }
   .g-label {
-    font-size: .84rem;
+    font-size: .83rem;
     font-weight: 600;
-    margin-top: 4px;
+    margin-top: 2px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -366,114 +291,70 @@
   .g-sub.warn { color: var(--warn-text); font-weight: 500; }
   .g-sub.bad { color: var(--bad); font-weight: 500; }
 
-  /* ---------- recommendation & overall sections ---------- */
+  /* ---------- section header ---------- */
   .section-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    background: var(--topbar-bg);
-    border: 1px solid #b5dec4;
-    border-radius: 9px;
-    padding: 9px 14px;
-    margin-bottom: 12px;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 18px;
+    border-radius: 12px 12px 0 0;
   }
-  .section-bar h2 {
-    margin: 0;
-    font-size: .95rem;
-    font-weight: 700;
-    letter-spacing: -.01em;
-  }
-  .section-bar span {
-    font-size: .78rem;
-    color: var(--muted);
-    font-weight: 500;
-  }
+  .section-bar h2 { margin: 0; font-size: .95rem; font-weight: 700; }
+  .section-bar span { font-size: .78rem; color: var(--muted); }
 
-  .analysis-wrap {
-    display: grid;
-    gap: 16px;
-    margin-bottom: 22px;
-    scroll-margin-top: 16px;
-  }
-  .analysis-card {
-    padding: 15px 18px;
-  }
-  .sec-sub {
-    margin: 0 0 12px;
-    font-size: .82rem;
-    color: var(--muted);
-  }
-  .rec-split {
+  .analysis-wrap { display: grid; gap: 18px; margin-bottom: 24px; }
+  .analysis-body { padding: 16px 18px; }
+  .sec-sub { margin: 0 0 12px; font-size: .82rem; color: var(--muted); }
+
+  .rec-grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: 12px;
   }
   @media (min-width: 960px) {
-    .rec-split { grid-template-columns: 1fr 1fr; }
+    .rec-grid { grid-template-columns: repeat(3, 1fr); }
   }
-  .rec-box {
+  .rec-col {
     border: 1px solid var(--line);
-    border-radius: 9px;
+    border-radius: 10px;
     padding: 12px 14px;
-    background: #fafdfb;
+    background: #fcfefd;
   }
-  .rec-box h3 {
-    margin: 0 0 8px;
-    font-size: .86rem;
-    font-weight: 700;
-  }
-  .rec-item-line {
+  .rec-col h3 { margin: 0 0 8px; font-size: .85rem; font-weight: 700; color: var(--brand-2); }
+  .rec-row {
     padding: 7px 0;
-    border-top: 1px dashed #d8eadf;
-    font-size: .82rem;
+    border-top: 1px solid #e7f1ea;
+    font-size: .81rem;
   }
-  .rec-item-line:first-of-type { border-top: 0; padding-top: 0; }
-  .rec-item-line b { display: block; margin-bottom: 2px; }
+  .rec-row:first-of-type { border-top: 0; padding-top: 0; }
+  .rec-row b { display: block; margin-bottom: 2px; color: var(--text); }
+  .rec-row span { color: var(--muted); }
   .rec-note {
     margin-top: 12px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: #f3faf5;
-    border: 1px solid var(--line);
-    font-size: .79rem;
-    color: var(--muted);
-  }
-  .rec-empty {
-    margin: 0;
-    font-size: .83rem;
+    font-size: .78rem;
     color: var(--muted);
   }
 
   .overall-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 10px;
+    gap: 12px;
   }
   .overall-box {
     border: 1px solid var(--line);
-    border-radius: 9px;
+    border-radius: 10px;
     padding: 12px 14px;
-    background: #fafdfb;
+    background: #fcfefd;
   }
-  .overall-box h3 {
-    margin: 0 0 6px;
-    font-size: .84rem;
-    font-weight: 700;
-    color: var(--brand-2);
-  }
-  .overall-big {
-    font-size: 1.02rem;
-    font-weight: 700;
-    margin: 2px 0;
-  }
-  .overall-sub {
-    font-size: .78rem;
-    color: var(--muted);
-  }
+  .overall-box h3 { margin: 0 0 4px; font-size: .82rem; font-weight: 600; color: var(--muted); }
+  .overall-big { font-size: .98rem; font-weight: 700; margin: 2px 0; color: var(--text); }
+  .overall-sub { font-size: .77rem; color: var(--muted); }
 
-  /* ---------- grafik section ---------- */
+  /* ---------- grafik ---------- */
   .section-head {
     display: flex;
     justify-content: space-between;
@@ -481,17 +362,11 @@
     flex-wrap: wrap;
     gap: 10px;
     margin: 0 0 12px;
-    scroll-margin-top: 14px;
+    scroll-margin-top: 16px;
   }
-  .section-head h2 { font-size: 1.02rem; font-weight: 700; letter-spacing: -.015em; margin: 0; }
-  .history-tools {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+  .section-head h2 { font-size: 1.02rem; font-weight: 700; margin: 0; }
+  .history-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
   .range-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-  .range-label { font-size: .8rem; color: var(--muted); font-weight: 500; }
   .seg {
     display: inline-flex;
     align-items: stretch;
@@ -499,7 +374,6 @@
     border-radius: 8px;
     overflow: hidden;
     background: var(--card);
-    box-shadow: var(--shadow);
   }
   .seg button {
     border: 0;
@@ -518,19 +392,30 @@
     padding: 5px 9px;
     font-size: .82rem;
     font-weight: 600;
-    color: var(--text);
-    background: var(--card);
     outline: none;
   }
 
-  .charts { display: grid; gap: 14px; scroll-margin-top: 16px; }
+  .charts { display: grid; gap: 16px; scroll-margin-top: 16px; }
   .chart-card { padding: 14px 18px 12px; }
-  .legend { display: flex; gap: 6px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); font-weight: 500; }
+  .legend { display: flex; gap: 6px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); }
+  .legend button {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    padding: 2px 8px;
+    font-size: .76rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .legend button:hover { background: #f2f8f4; border-color: var(--line); color: var(--text); }
+  .legend button.active { background: var(--brand-soft); border-color: var(--brand-border); color: var(--text); font-weight: 700; }
   .legend i, .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
   .chart { position: relative; }
   .chart svg { display: block; width: 100%; }
   .axis { font-size: 10.5px; fill: var(--muted); font-weight: 500; }
-  .grid-line { stroke: var(--line); stroke-width: 1; }
+  .grid-line { stroke: #e6efe9; stroke-width: 1; }
   .vline { stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 3 3; }
   .empty { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 12px; color: var(--muted); font-size: .84rem; }
   .tip {
@@ -542,7 +427,7 @@
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(15, 45, 28, .12);
+    box-shadow: 0 4px 12px rgba(20, 38, 29, .1);
     padding: 8px 11px;
     font-size: .78rem;
     min-width: 175px;
@@ -551,56 +436,31 @@
   .tip div.r { display: flex; justify-content: space-between; gap: 14px; padding: 1px 0; }
   .tip b { font-weight: 600; }
 
-  /* ---------- mobile responsive ---------- */
+  /* ---------- mobile ---------- */
   @media (max-width: 899px) {
-    .app { grid-template-columns: 1fr; padding: 8px; gap: 10px; }
-    .side { position: static; border-radius: 10px; }
+    .app { grid-template-columns: 1fr; padding: 10px; gap: 12px; }
+    .side { position: static; }
     .brand { padding: 12px 14px; }
-    .brand b { font-size: .98rem; }
-    .side-body { padding: 11px 12px 13px; }
-    .side-divider { margin: 9px 0; }
-    .side-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-    .side-list li:only-child {
-      grid-column: 1 / -1;
-    }
-    .side-list button {
-      width: 100%;
-      margin: 0;
-      padding: 6px 9px;
-      font-size: .76rem;
-      background: var(--card);
-      border-color: var(--line);
-      gap: 6px;
-    }
-    .btn-reset-filter { margin-top: 6px; padding: 6px 8px; font-size: .75rem; }
-    .topbar { padding: 10px 12px; margin-bottom: 10px; }
-    .topbar h1 { font-size: .98rem; }
-    .topbar .right { width: 100%; justify-content: space-between; font-size: .76rem; }
+    .side-body { padding: 12px; }
+    .side-divider { margin: 10px 0; }
+    .side-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .side-list li:only-child { grid-column: 1 / -1; }
+    .side-list button { width: 100%; margin: 0; padding: 6px 9px; font-size: .77rem; background: var(--card); border-color: var(--line); }
+    .topbar { padding: 11px 14px; margin-bottom: 10px; }
+    .topbar .right { width: 100%; justify-content: space-between; font-size: .77rem; }
     .banner { padding: 9px 12px; margin-bottom: 10px; font-size: .8rem; }
-    .boards { gap: 10px; margin-bottom: 14px; }
-    .board { padding: 12px; }
-    .card-title { font-size: .86rem; }
-    .gauges { gap: 6px; }
-    .gauge { max-width: 155px; }
-    .g-label { font-size: .75rem; }
-    .g-sub { font-size: .7rem; }
-    .board-status-box { padding: 7px 10px; font-size: .75rem; }
-    .analysis-card { padding: 12px; }
-    .section-head { gap: 8px; }
-    .history-tools { width: 100%; justify-content: space-between; }
+    .boards { gap: 12px; margin-bottom: 16px; }
+    .board { padding: 12px 14px; }
+    .gauges { gap: 8px; }
+    .gauge { max-width: 150px; }
+    .g-label { font-size: .76rem; }
+    .analysis-body { padding: 12px 14px; }
+    .history-tools { width: 100%; }
     .range-wrap { width: 100%; justify-content: space-between; }
-    .range-label { display: none; }
-    input[type="date"] { flex: 1 1 auto; min-width: 128px; font-size: .78rem; }
-    .btn-excel { flex: 1 1 auto; justify-content: center; font-size: .78rem; padding: 6px 10px; }
-    .chart-card { padding: 12px; }
+    input[type="date"] { flex: 1 1 auto; min-width: 125px; font-size: .78rem; }
+    .btn-excel { flex: 1 1 auto; justify-content: center; font-size: .78rem; }
+    .chart-card { padding: 12px 14px; }
     .chart-card .card-head { flex-direction: column; align-items: flex-start; gap: 6px; }
-    .legend { gap: 4px; }
-    .legend button { padding: 2px 6px; font-size: .72rem; }
   }
 </style>
 </head>
@@ -628,8 +488,8 @@
 
       <p class="side-title">Titik</p>
       <ul class="side-list" id="side-list"></ul>
-      <p class="side-hint">Klik untuk tampilkan busur, rekomendasi &amp; grafik titik</p>
-      <button type="button" id="btn-reset-focus" class="btn-reset-filter" style="display:none;">Tampilkan Semua Titik</button>
+      <p class="side-hint">Klik untuk melihat busur, rekomendasi &amp; grafik titik</p>
+      <button type="button" id="btn-reset-focus" class="btn-reset" style="display:none;">Tampilkan Semua Titik</button>
 
       <div class="side-divider"></div>
 
@@ -659,17 +519,16 @@
 
     <div class="boards" id="boards"></div>
 
-    <div class="analysis-wrap" id="analysis-section">
-      <section class="card analysis-card" id="recommendations">
+    <div class="analysis-wrap">
+      <section class="card" id="recommendations">
         <div class="section-bar">
           <h2 id="rec-heading">Rekomendasi Tindakan</h2>
-          <span>Setpoint: Suhu 18–22 °C · RH 80–90%</span>
+          <span>Acuan: Suhu 18–22 °C · RH 80–90%</span>
         </div>
-        <p class="sec-sub" id="rec-sub">Arahan pemeriksaan dan tindakan berdasarkan kondisi suhu, kelembapan udara (RH), serta kombinasi keduanya.</p>
-        <div id="rec-content"></div>
+        <div class="analysis-body" id="rec-content"></div>
       </section>
 
-      <section class="card analysis-card" id="overall-section">
+      <section class="card" id="overall-section">
         <div class="section-bar">
           <h2>Keseluruhan Greenhouse</h2>
           <div class="history-tools">
@@ -677,13 +536,15 @@
             <div class="range-wrap">
               <div class="seg" id="overall-range">
                 <button type="button" id="overall-range-dec" title="Kurangi 1 jam" aria-label="Kurangi 1 jam">−</button>
-                <select id="overall-range-select" aria-label="Pilih rentang waktu keseluruhan 1 sampai 24 jam"></select>
+                <select id="overall-range-select" aria-label="Pilih rentang waktu 1 sampai 24 jam"></select>
                 <button type="button" id="overall-range-inc" title="Tambah 1 jam" aria-label="Tambah 1 jam">+</button>
               </div>
             </div>
           </div>
         </div>
-        <div class="overall-grid" id="overall-analysis"></div>
+        <div class="analysis-body">
+          <div class="overall-grid" id="overall-analysis"></div>
+        </div>
       </section>
     </div>
 
@@ -691,7 +552,6 @@
       <h2 id="grafik-title">Grafik</h2>
       <div class="history-tools">
         <div class="range-wrap">
-          <span class="range-label">Tanggal &amp; waktu:</span>
           <input type="date" id="date-select" aria-label="Pilih tanggal grafik">
           <div class="seg" id="range">
             <button type="button" id="range-dec" title="Kurangi 1 jam" aria-label="Kurangi 1 jam">−</button>
@@ -780,10 +640,7 @@ function pad2(n) { return String(n).padStart(2, "0"); }
 function hhmm(t) { const d = new Date(t); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
 function hhmmss(t) { const d = new Date(t); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds()); }
 function ymd(t) { const d = new Date(t); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
-
-function boardFullLabel(b) {
-  return b.note ? `${b.name} (${b.note})` : b.name;
-}
+function boardFullLabel(b) { return b.note ? `${b.name} (${b.note})` : b.name; }
 
 const state = {
   rows: {},
@@ -798,11 +655,9 @@ CONFIG.boards.forEach(b => state.rows[b.id] = []);
 function initDateControl() {
   const inp = $("date-select");
   const todayStr = ymd(Date.now());
-  const minStr = ymd(Date.now() - (CONFIG.maxHistoryDays - 1) * 24 * 3600e3);
   inp.max = todayStr;
-  inp.min = minStr;
-  if (!state.selectedDate) state.selectedDate = todayStr;
-  inp.value = state.selectedDate;
+  inp.min = ymd(Date.now() - (CONFIG.maxHistoryDays - 1) * 24 * 3600e3);
+  inp.value = state.selectedDate || todayStr;
 }
 
 function getWindowBounds(now = Date.now()) {
@@ -810,14 +665,12 @@ function getWindowBounds(now = Date.now()) {
   const chosenStr = state.selectedDate || todayStr;
   if (chosenStr === todayStr) {
     const t1 = now;
-    const t0 = t1 - state.rangeH * 3600e3;
-    return { t0, t1, isToday: true, dateStr: chosenStr };
+    return { t0: t1 - state.rangeH * 3600e3, t1, dateStr: chosenStr };
   }
   const [y, m, d] = chosenStr.split("-").map(Number);
   const endOfDay = new Date(y, m - 1, d, 23, 59, 59, 999).getTime();
   const t1 = Math.min(now, endOfDay);
-  const t0 = t1 - state.rangeH * 3600e3;
-  return { t0, t1, isToday: false, dateStr: chosenStr };
+  return { t0: t1 - state.rangeH * 3600e3, t1, dateStr: chosenStr };
 }
 
 function initRangeControl() {
@@ -845,33 +698,24 @@ function setRange(h) {
   state.rangeH = next;
   syncRangeButtons();
   renderOverallAnalysis();
-  ensureDataForWindow(false);
+  ensureDataForWindow();
   renderCharts();
 }
 
 function setDate(dateStr) {
   const todayStr = ymd(Date.now());
-  const next = dateStr && dateStr <= todayStr ? dateStr : todayStr;
-  state.selectedDate = next;
-  $("date-select").value = next;
+  state.selectedDate = dateStr && dateStr <= todayStr ? dateStr : todayStr;
+  $("date-select").value = state.selectedDate;
   renderOverallAnalysis();
-  ensureDataForWindow(false);
+  ensureDataForWindow();
   renderCharts();
 }
 
 function check(value, cfg) {
-  if (value >= cfg.ok[0] && value <= cfg.ok[1]) {
-    return { level: "ok", text: "Ideal", state: "ideal" };
-  }
-  if (value < cfg.lowRange[0]) {
-    return { level: "bad", text: "Terlalu rendah", state: "low" };
-  }
-  if (value < cfg.lowRange[1]) {
-    return { level: "warn", text: "Rendah", state: "low" };
-  }
-  if (value <= cfg.highRange[1]) {
-    return { level: "warn", text: "Tinggi", state: "high" };
-  }
+  if (value >= cfg.ok[0] && value <= cfg.ok[1]) return { level: "ok", text: "Ideal", state: "ideal" };
+  if (value < cfg.lowRange[0]) return { level: "bad", text: "Terlalu rendah", state: "low" };
+  if (value < cfg.lowRange[1]) return { level: "warn", text: "Rendah", state: "low" };
+  if (value <= cfg.highRange[1]) return { level: "warn", text: "Tinggi", state: "high" };
   return { level: "bad", text: "Terlalu tinggi", state: "high" };
 }
 
@@ -896,14 +740,10 @@ function worst(levels) {
 }
 
 function analyzePoint(last, online) {
-  if (!online || !last) {
-    return { active: false, label: "Menunggu data", level: "off", tInfo: null, hInfo: null };
-  }
+  if (!online || !last) return { active: false, label: "Menunggu data", level: "off", tInfo: null, hInfo: null };
   const hasT = typeof last.temp === "number";
   const hasH = typeof last.hum === "number";
-  if (!hasT && !hasH) {
-    return { active: false, label: "Menunggu data", level: "off", tInfo: null, hInfo: null };
-  }
+  if (!hasT && !hasH) return { active: false, label: "Menunggu data", level: "off", tInfo: null, hInfo: null };
 
   const tInfo = hasT ? check(last.temp, CONFIG.metrics.temp) : { level: "ok", text: "Ideal", state: "ideal" };
   const hInfo = hasH ? check(last.hum, CONFIG.metrics.hum) : { level: "ok", text: "Ideal", state: "ideal" };
@@ -913,13 +753,9 @@ function analyzePoint(last, online) {
   if (hInfo.state !== "ideal") tags.push(`RH ${hInfo.text.toLowerCase()}`);
 
   const label = tags.length ? tags.join(" · ") : "Normal";
-
   let level = "ok";
-  if (tInfo.state === "high" && hInfo.state === "low") {
-    level = "bad";
-  } else if (tags.length > 0) {
-    level = worst([tInfo.level, hInfo.level]) === "bad" ? "bad" : "warn";
-  }
+  if (tInfo.state === "high" && hInfo.state === "low") level = "bad";
+  else if (tags.length > 0) level = worst([tInfo.level, hInfo.level]) === "bad" ? "bad" : "warn";
 
   return { active: true, label, level, tInfo, hInfo };
 }
@@ -963,10 +799,8 @@ async function load(forceDeep = false) {
   render();
 }
 
-function ensureDataForWindow(forceDeep = false) {
-  if (forceDeep || neededSpanMs() > state.loadedSpanMs) {
-    load(true);
-  }
+function ensureDataForWindow() {
+  if (neededSpanMs() > state.loadedSpanMs) load(true);
 }
 
 // ---------- export excel ----------
@@ -977,9 +811,7 @@ function statusLabel(val, key) {
 
 function downloadExcel() {
   const { t0, t1, dateStr } = getWindowBounds(Date.now());
-  const targetBoards = state.focus
-    ? CONFIG.boards.filter(b => b.id === state.focus)
-    : CONFIG.boards;
+  const targetBoards = state.focus ? CONFIG.boards.filter(b => b.id === state.focus) : CONFIG.boards;
 
   const detailRows = [];
   const summaryRows = [];
@@ -1021,37 +853,20 @@ function downloadExcel() {
   });
 
   if (!detailRows.length) {
-    alert(`Belum ada data pada tanggal ${dateStr} (${state.rangeH} jam terakhir) untuk diunduh.`);
+    alert(`Belum ada data pada tanggal ${dateStr} (${state.rangeH} jam) untuk diunduh.`);
     return;
   }
 
   detailRows.sort((a, b) => a._ts - b._ts);
   const cleanDetails = detailRows.map(({ _ts, ...rest }) => rest);
-
-  const scope = state.focus
-    ? targetBoards[0].name.replace(/\s+/g, "_")
-    : "Semua_Titik";
+  const scope = state.focus ? targetBoards[0].name.replace(/\s+/g, "_") : "Semua_Titik";
   const baseName = `Greenhouse_Kentang_${scope}_${dateStr}_${state.rangeH}jam`;
 
   if (typeof XLSX !== "undefined") {
     const wb = XLSX.utils.book_new();
-    const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
-    XLSX.utils.book_append_sheet(wb, wsSummary, "Ringkasan");
-    const wsDetail = XLSX.utils.json_to_sheet(cleanDetails);
-    XLSX.utils.book_append_sheet(wb, wsDetail, "Data Grafik");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), "Ringkasan");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(cleanDetails), "Data Grafik");
     XLSX.writeFile(wb, `${baseName}.xlsx`);
-  } else {
-    const headers = Object.keys(cleanDetails[0]);
-    const csv = [
-      headers.join(","),
-      ...cleanDetails.map(r => headers.map(h => `"${String(r[h]).replace(/"/g, '""')}"`).join(",")),
-    ].join("\r\n");
-    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${baseName}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
   }
 }
 
@@ -1067,10 +882,10 @@ function arc(cx, cy, r, a0, a1) {
 }
 function gauge(key, value, active, level) {
   const cfg = CONFIG.metrics[key], [mn, mx] = SCALE[key];
-  const cx = 80, cy = 70, r = 58;
+  const cx = 80, cy = 70, r = 56;
   const ang = v => START + (Math.min(mx, Math.max(mn, v)) - mn) / (mx - mn) * SWEEP;
 
-  let s = `<svg class="gauge" viewBox="0 0 160 120" role="img" aria-label="${cfg.label}">`;
+  let s = `<svg class="gauge" viewBox="0 0 160 118" role="img" aria-label="${cfg.label}">`;
   if (active) {
     cfg.zones.forEach(([lo, hi, cls]) => {
       lo = Math.max(lo, mn); hi = Math.min(hi, mx);
@@ -1078,83 +893,55 @@ function gauge(key, value, active, level) {
     });
     const [tx, ty] = polar(cx, cy, r - 14, ang(value));
     s += `<line class="needle" x1="${cx}" y1="${cy}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}"/>`;
-    s += `<circle class="hub" cx="${cx}" cy="${cy}" r="5"/>`;
+    s += `<circle class="hub" cx="${cx}" cy="${cy}" r="4.5"/>`;
   } else {
     s += `<path class="z z-off" d="${arc(cx, cy, r, START, START + SWEEP)}"/>`;
   }
   const [lx, ly] = polar(cx, cy, r, START), [rx] = polar(cx, cy, r, START + SWEEP);
-  s += `<text class="g-end" x="${lx.toFixed(1)}" y="${(ly + 13).toFixed(1)}" text-anchor="middle">${mn}</text>`;
-  s += `<text class="g-end" x="${rx.toFixed(1)}" y="${(ly + 13).toFixed(1)}" text-anchor="middle">${mx}</text>`;
+  s += `<text class="g-end" x="${lx.toFixed(1)}" y="${(ly + 12).toFixed(1)}" text-anchor="middle">${mn}</text>`;
+  s += `<text class="g-end" x="${rx.toFixed(1)}" y="${(ly + 12).toFixed(1)}" text-anchor="middle">${mx}</text>`;
   const val = active ? fmt(value, key) : "–";
-  s += `<text class="g-val ${active ? level : ""}" x="${cx}" y="106" text-anchor="middle">${val}<tspan class="g-unit" dx="2">${active ? cfg.unit : ""}</tspan></text>`;
+  s += `<text class="g-val ${active ? level : ""}" x="${cx}" y="104" text-anchor="middle">${val}<tspan class="g-unit" dx="2">${active ? cfg.unit : ""}</tspan></text>`;
   return s + `</svg>`;
 }
 
-// ---------- Rekomendasi Tindakan ----------
+// ---------- rekomendasi ----------
 function tempAdvice(tState) {
-  if (tState === "low") {
-    return "Periksa kondisi ventilasi dan kurangi masuknya udara luar yang terlalu dingin jika memungkinkan.";
-  }
-  if (tState === "high") {
-    return "Tingkatkan pertukaran udara melalui ventilasi alami dan periksa kemungkinan peningkatan panas akibat paparan matahari.";
-  }
-  return "Suhu berada dalam rentang acuan (18–22 °C). Pertahankan kondisi lingkungan.";
+  if (tState === "low") return "Periksa ventilasi dan kurangi udara luar yang terlalu dingin jika memungkinkan.";
+  if (tState === "high") return "Tingkatkan sirkulasi/ventilasi udara dan periksa paparan panas matahari.";
+  return "Suhu sesuai acuan (18–22 °C). Pertahankan kondisi.";
 }
 
 function humAdvice(hState) {
-  if (hState === "low") {
-    return "Periksa kondisi media tanam dan ketersediaan air. Evaluasi kebutuhan penyiraman atau peningkatan kelembapan.";
-  }
-  if (hState === "high") {
-    return "Tingkatkan sirkulasi udara dan periksa kemungkinan kondensasi atau kelembapan berlebih pada area tanaman.";
-  }
-  return "Kelembapan berada dalam rentang acuan (80–90%). Pertahankan kondisi lingkungan.";
+  if (hState === "low") return "Periksa media tanam, ketersediaan air, atau kebutuhan penyiraman/pelembapan.";
+  if (hState === "high") return "Tingkatkan sirkulasi udara dan periksa kemungkinan kondensasi berlebih.";
+  return "Kelembapan sesuai acuan (80–90%). Pertahankan kondisi.";
 }
 
 function comboAdvice(tInfo, hInfo) {
-  const tLabel = tInfo.text;
-  const hLabel = hInfo.text;
-  const tState = tInfo.state;
-  const hState = hInfo.state;
-
+  const tState = tInfo.state, hState = hInfo.state;
   let text = "Pertahankan kondisi lingkungan.";
-  if (tState === "high" && hState === "low") {
-    text = "Periksa ventilasi, paparan panas, dan kondisi air tanaman.";
-  } else if (tState === "high" && hState === "high") {
-    text = "Tingkatkan pertukaran udara dan periksa sumber kelembapan.";
-  } else if (tState === "low" && hState === "high") {
-    text = "Evaluasi ventilasi, kondensasi, dan kelembapan di sekitar tanaman.";
-  } else if (tState === "low" && hState === "low") {
-    text = "Periksa kondisi udara luar, ventilasi, dan kebutuhan air tanaman.";
-  } else if (tState === "high") {
-    text = "Tingkatkan pertukaran udara melalui ventilasi alami dan periksa paparan panas; jaga RH tetap stabil.";
-  } else if (tState === "low") {
-    text = "Kurangi udara luar yang terlalu dingin bila memungkinkan dan pantau kestabilan RH.";
-  } else if (hState === "high") {
-    text = "Tingkatkan sirkulasi udara dan periksa kondensasi pada area tanaman; jaga suhu tetap stabil.";
-  } else if (hState === "low") {
-    text = "Periksa media tanam dan ketersediaan air/kelembapan; jaga suhu tetap stabil.";
-  }
-
-  return { tLabel, hLabel, text };
+  if (tState === "high" && hState === "low") text = "Periksa ventilasi, paparan panas, dan kondisi air tanaman.";
+  else if (tState === "high" && hState === "high") text = "Tingkatkan pertukaran udara dan periksa sumber kelembapan.";
+  else if (tState === "low" && hState === "high") text = "Evaluasi ventilasi, kondensasi, dan kelembapan di sekitar tanaman.";
+  else if (tState === "low" && hState === "low") text = "Periksa udara luar, ventilasi, dan kebutuhan air tanaman.";
+  else if (tState === "high") text = "Tingkatkan pertukaran udara dan pantau paparan panas; jaga RH stabil.";
+  else if (tState === "low") text = "Kurangi udara luar yang dingin bila perlu dan pantau kestabilan RH.";
+  else if (hState === "high") text = "Tingkatkan sirkulasi udara dan cek kondensasi; jaga suhu stabil.";
+  else if (hState === "low") text = "Periksa media tanam dan air/kelembapan; jaga suhu stabil.";
+  return { tLabel: tInfo.text, hLabel: hInfo.text, text };
 }
 
 function renderRecommendations() {
   const recEl = $("rec-content");
-  const targetBoards = state.focus
-    ? CONFIG.boards.filter(b => b.id === state.focus)
-    : CONFIG.boards;
+  const targetBoards = state.focus ? CONFIG.boards.filter(b => b.id === state.focus) : CONFIG.boards;
 
   $("rec-heading").textContent = state.focus
     ? `Rekomendasi Tindakan — ${boardFullLabel(targetBoards[0])}`
     : "Rekomendasi Tindakan";
 
-  const tempLines = [];
-  const humLines = [];
-  const comboLines = [];
-  let abnormalCount = 0;
-  let worstOverall = "ok";
-  let anyActive = false;
+  const tempLines = [], humLines = [], comboLines = [];
+  let abnormalCount = 0, worstOverall = "ok", anyActive = false;
 
   targetBoards.forEach(b => {
     const { last, online } = info(b);
@@ -1163,9 +950,9 @@ function renderRecommendations() {
 
     if (!an.active) {
       if (state.focus) {
-        tempLines.push(`<div class="rec-item-line"><b>${labelTitik}</b><span>Belum ada data aktif untuk titik ini.</span></div>`);
-        humLines.push(`<div class="rec-item-line"><b>${labelTitik}</b><span>Belum ada data aktif untuk titik ini.</span></div>`);
-        comboLines.push(`<div class="rec-item-line"><b>${labelTitik}</b><span>Menunggu data suhu &amp; kelembapan udara.</span></div>`);
+        tempLines.push(`<div class="rec-row"><b>${labelTitik}</b><span>Belum ada data aktif.</span></div>`);
+        humLines.push(`<div class="rec-row"><b>${labelTitik}</b><span>Belum ada data aktif.</span></div>`);
+        comboLines.push(`<div class="rec-row"><b>${labelTitik}</b><span>Menunggu data suhu &amp; RH.</span></div>`);
       }
       return;
     }
@@ -1179,170 +966,93 @@ function renderRecommendations() {
     const tStr = typeof last.temp === "number" ? `${fmt(last.temp, "temp")} °C` : "– °C";
     const hStr = typeof last.hum === "number" ? `${fmt(last.hum, "hum")}%` : "–%";
 
-    tempLines.push(`
-      <div class="rec-item-line">
-        <b>${labelTitik} — ${tStr} (${an.tInfo.state === "ideal" ? "Ideal 18–22 °C" : an.tInfo.text})</b>
-        <span>${tempAdvice(an.tInfo.state)}</span>
-      </div>
-    `);
-
-    humLines.push(`
-      <div class="rec-item-line">
-        <b>${labelTitik} — ${hStr} (${an.hInfo.state === "ideal" ? "Ideal 80–90%" : an.hInfo.text})</b>
-        <span>${humAdvice(an.hInfo.state)}</span>
-      </div>
-    `);
-
+    tempLines.push(`<div class="rec-row"><b>${labelTitik} · ${tStr} (${an.tInfo.text})</b><span>${tempAdvice(an.tInfo.state)}</span></div>`);
+    humLines.push(`<div class="rec-row"><b>${labelTitik} · ${hStr} (${an.hInfo.text})</b><span>${humAdvice(an.hInfo.state)}</span></div>`);
     const combo = comboAdvice(an.tInfo, an.hInfo);
-    comboLines.push(`
-      <div class="rec-item-line">
-        <b>${labelTitik} — Suhu: ${combo.tLabel} · RH: ${combo.hLabel}</b>
-        <span>${combo.text}</span>
-      </div>
-    `);
+    comboLines.push(`<div class="rec-row"><b>${labelTitik} · ${combo.tLabel} &amp; ${combo.hLabel}</b><span>${combo.text}</span></div>`);
   });
 
-  const badge = $("nav-rec-badge");
-  const navDot = $("nav-rec-dot");
+  const badge = $("nav-rec-badge"), navDot = $("nav-rec-dot");
   badge.textContent = String(abnormalCount);
-  if (!anyActive) {
-    badge.className = "side-badge";
-    navDot.className = "dot";
-  } else if (abnormalCount === 0) {
-    badge.className = "side-badge ok";
-    navDot.className = "dot ok";
-  } else {
-    badge.className = `side-badge ${worstOverall}`;
-    navDot.className = `dot ${worstOverall}`;
-  }
+  if (!anyActive) { badge.className = "side-badge"; navDot.className = "dot"; }
+  else if (abnormalCount === 0) { badge.className = "side-badge ok"; navDot.className = "dot ok"; }
+  else { badge.className = `side-badge ${worstOverall}`; navDot.className = `dot ${worstOverall}`; }
 
   if (!anyActive && !state.focus) {
-    recEl.innerHTML = `<p class="rec-empty">Belum ada data sensor aktif. Rekomendasi tindakan untuk suhu, kelembapan udara, dan kombinasi keduanya akan muncul otomatis setelah data masuk.</p>`;
+    recEl.innerHTML = `<p class="sec-sub" style="margin:0;">Belum ada data sensor aktif.</p>`;
     return;
   }
 
   recEl.innerHTML = `
-    <div class="rec-split">
-      <div class="rec-box">
-        <h3>Suhu Udara (Ideal 18–22 °C)</h3>
-        ${tempLines.join("")}
-      </div>
-      <div class="rec-box">
-        <h3>Kelembapan Udara (Ideal 80–90%)</h3>
-        ${humLines.join("")}
-      </div>
+    <div class="rec-grid">
+      <div class="rec-col"><h3>Suhu Udara</h3>${tempLines.join("")}</div>
+      <div class="rec-col"><h3>Kelembapan Udara (RH)</h3>${humLines.join("")}</div>
+      <div class="rec-col"><h3>Kombinasi Suhu &amp; RH</h3>${comboLines.join("")}</div>
     </div>
-    <div class="rec-box" style="margin-top:12px;">
-      <h3>Kombinasi Suhu &amp; Kelembapan Udara (RH)</h3>
-      ${comboLines.join("")}
-    </div>
-    <div class="rec-note">
-      <b>Catatan:</b> Rekomendasi tersebut merupakan saran pemeriksaan dan pengelolaan lingkungan, bukan perintah otomatis untuk menyalakan alat. Misalnya, peningkatan ventilasi saat RH tinggi perlu mempertimbangkan kondisi suhu dan kelembapan udara luar.
-    </div>
+    <p class="rec-note">Saran pemeriksaan lingkungan; sesuaikan dengan kondisi udara luar sebelum mengubah ventilasi.</p>
   `;
 }
 
-// ---------- Keseluruhan Greenhouse ----------
+// ---------- keseluruhan ----------
 function renderOverallAnalysis() {
   const el = $("overall-analysis");
   const { t0, t1, dateStr } = getWindowBounds(Date.now());
+  const targetBoards = state.focus ? CONFIG.boards.filter(b => b.id === state.focus) : CONFIG.boards;
 
-  const targetBoards = state.focus
-    ? CONFIG.boards.filter(b => b.id === state.focus)
-    : CONFIG.boards;
-
-  const tempSamples = [];
-  const humSamples = [];
+  const tempSamples = [], humSamples = [];
   let activeBoards = 0;
 
   targetBoards.forEach(b => {
     const rowsInRange = state.rows[b.id].filter(r => r.ts >= t0 && r.ts <= t1);
-    const hasTemp = rowsInRange.some(r => typeof r.temp === "number");
-    const hasHum  = rowsInRange.some(r => typeof r.hum === "number");
-    if (hasTemp || hasHum) activeBoards++;
-
+    if (rowsInRange.some(r => typeof r.temp === "number" || typeof r.hum === "number")) activeBoards++;
     rowsInRange.forEach(r => {
-      if (typeof r.temp === "number") {
-        tempSamples.push({ name: boardFullLabel(b), val: r.temp, ts: r.ts });
-      }
-      if (typeof r.hum === "number") {
-        humSamples.push({ name: boardFullLabel(b), val: r.hum, ts: r.ts });
-      }
+      if (typeof r.temp === "number") tempSamples.push({ name: boardFullLabel(b), val: r.temp, ts: r.ts });
+      if (typeof r.hum === "number") humSamples.push({ name: boardFullLabel(b), val: r.hum, ts: r.ts });
     });
   });
 
   const scopeLabel = state.focus ? ` · ${boardFullLabel(targetBoards[0])}` : "";
-  $("overall-active-count").textContent =
-    `${tempSamples.length} data suhu / ${humSamples.length} data RH (${activeBoards}/${targetBoards.length} titik${scopeLabel})`;
+  $("overall-active-count").textContent = `${tempSamples.length} data suhu · ${humSamples.length} data RH (${activeBoards}/${targetBoards.length} titik${scopeLabel})`;
 
   if (!tempSamples.length && !humSamples.length) {
     el.innerHTML = `
-      <div class="overall-box">
-        <h3>Rata-rata Suhu dan Kelembapan</h3>
-        <div class="overall-big">T<sub>avg</sub> = – °C · RH<sub>avg</sub> = –%</div>
-        <div class="overall-sub">Belum ada data pada ${dateStr} (${state.rangeH} jam)</div>
-      </div>
-      <div class="overall-box">
-        <h3>Suhu Tertinggi dan Terendah</h3>
-        <div class="overall-big">Tertinggi: – · Terendah: –</div>
-        <div class="overall-sub">Tanggal ${dateStr} · ${state.rangeH} jam</div>
-      </div>
-      <div class="overall-box">
-        <h3>RH Tertinggi dan Terendah</h3>
-        <div class="overall-big">Tertinggi: – · Terendah: –</div>
-        <div class="overall-sub">Tanggal ${dateStr} · ${state.rangeH} jam</div>
-      </div>
+      <div class="overall-box"><h3>Rata-rata</h3><div class="overall-big">– °C · –%</div><div class="overall-sub">${dateStr} (${state.rangeH} jam)</div></div>
+      <div class="overall-box"><h3>Suhu Min / Maks</h3><div class="overall-big">–</div><div class="overall-sub">Belum ada data</div></div>
+      <div class="overall-box"><h3>RH Min / Maks</h3><div class="overall-big">–</div><div class="overall-sub">Belum ada data</div></div>
     `;
     return;
   }
 
-  const tAvgStr = tempSamples.length
-    ? `${(tempSamples.reduce((s, x) => s + x.val, 0) / tempSamples.length).toFixed(1)} °C`
-    : "– °C";
-  const hAvgStr = humSamples.length
-    ? `${Math.round(humSamples.reduce((s, x) => s + x.val, 0) / humSamples.length)}%`
-    : "–%";
-
-  const tMax = tempSamples.length
-    ? tempSamples.reduce((a, b) => (b.val > a.val ? b : a))
-    : null;
-  const tMin = tempSamples.length
-    ? tempSamples.reduce((a, b) => (b.val < a.val ? b : a))
-    : null;
-
-  const hMax = humSamples.length
-    ? humSamples.reduce((a, b) => (b.val > a.val ? b : a))
-    : null;
-  const hMin = humSamples.length
-    ? humSamples.reduce((a, b) => (b.val < a.val ? b : a))
-    : null;
+  const tAvg = tempSamples.length ? `${(tempSamples.reduce((s, x) => s + x.val, 0) / tempSamples.length).toFixed(1)} °C` : "– °C";
+  const hAvg = humSamples.length ? `${Math.round(humSamples.reduce((s, x) => s + x.val, 0) / humSamples.length)}%` : "–%";
+  const tMax = tempSamples.length ? tempSamples.reduce((a, b) => (b.val > a.val ? b : a)) : null;
+  const tMin = tempSamples.length ? tempSamples.reduce((a, b) => (b.val < a.val ? b : a)) : null;
+  const hMax = humSamples.length ? humSamples.reduce((a, b) => (b.val > a.val ? b : a)) : null;
+  const hMin = humSamples.length ? humSamples.reduce((a, b) => (b.val < a.val ? b : a)) : null;
 
   el.innerHTML = `
     <div class="overall-box">
-      <h3>Rata-rata Suhu dan Kelembapan</h3>
-      <div class="overall-big">T<sub>avg</sub> = ${tAvgStr} · RH<sub>avg</sub> = ${hAvgStr}</div>
-      <div class="overall-sub">${dateStr} · ${state.rangeH} jam · Ideal: 18–22 °C &amp; 80–90%</div>
+      <h3>Rata-rata (${state.rangeH} jam)</h3>
+      <div class="overall-big">${tAvg} · ${hAvg}</div>
+      <div class="overall-sub">Tanggal ${dateStr} · Ideal 18–22 °C &amp; 80–90%</div>
     </div>
     <div class="overall-box">
-      <h3>Suhu Tertinggi dan Terendah</h3>
-      <div class="overall-big">${tMax ? `Tertinggi: ${fmt(tMax.val, "temp")} °C (${tMax.name})` : "Tertinggi: –"}</div>
-      <div class="overall-sub">${tMin ? `Terendah: ${fmt(tMin.val, "temp")} °C (${tMin.name} · ${hhmm(tMin.ts)})` : "Terendah: –"}${tMax ? ` · Maks ${hhmm(tMax.ts)}` : ""}</div>
+      <h3>Suhu Terendah &amp; Tertinggi</h3>
+      <div class="overall-big">${tMin ? fmt(tMin.val, "temp") + " °C" : "–"} / ${tMax ? fmt(tMax.val, "temp") + " °C" : "–"}</div>
+      <div class="overall-sub">${tMin ? `${tMin.name} (${hhmm(tMin.ts)})` : "–"}${tMax ? ` · Maks ${tMax.name} (${hhmm(tMax.ts)})` : ""}</div>
     </div>
     <div class="overall-box">
-      <h3>RH Tertinggi dan Terendah</h3>
-      <div class="overall-big">${hMax ? `Tertinggi: ${fmt(hMax.val, "hum")}% (${hMax.name})` : "Tertinggi: –"}</div>
-      <div class="overall-sub">${hMin ? `Terendah: ${fmt(hMin.val, "hum")}% (${hMin.name} · ${hhmm(hMin.ts)})` : "Terendah: –"}${hMax ? ` · Maks ${hhmm(hMax.ts)}` : ""}</div>
+      <h3>RH Terendah &amp; Tertinggi</h3>
+      <div class="overall-big">${hMin ? fmt(hMin.val, "hum") + "%" : "–"} / ${hMax ? fmt(hMax.val, "hum") + "%" : "–"}</div>
+      <div class="overall-sub">${hMin ? `${hMin.name} (${hhmm(hMin.ts)})` : "–"}${hMax ? ` · Maks ${hMax.name} (${hhmm(hMax.ts)})` : ""}</div>
     </div>
   `;
 }
 
-// ---------- render: boards, sidebar, banner ----------
+// ---------- render boards, side, banner ----------
 function renderBoards() {
   const container = $("boards");
-  const visibleBoards = state.focus
-    ? CONFIG.boards.filter(b => b.id === state.focus)
-    : CONFIG.boards;
-
+  const visibleBoards = state.focus ? CONFIG.boards.filter(b => b.id === state.focus) : CONFIG.boards;
   container.classList.toggle("single-focus", !!state.focus);
 
   container.innerHTML = visibleBoards.map(b => {
@@ -1358,7 +1068,7 @@ function renderBoards() {
       return `<div class="g">
         ${gauge(key, has ? last[key] : 0, active, res.level)}
         <div class="g-label">${ICONS[key]}<span>${cfg.label}</span></div>
-        <div class="g-sub ${res.level === "ok" ? "" : res.level}">${active ? (res.level === "ok" ? "Ideal" : res.text) : `ideal ${cfg.ok[0]}–${cfg.ok[1]}${cfg.unit}`}</div>
+        <div class="g-sub ${res.level === "ok" ? "" : res.level}">${active ? res.text : `ideal ${cfg.ok[0]}–${cfg.ok[1]}${cfg.unit}`}</div>
       </div>`;
     }).join("");
 
@@ -1366,33 +1076,13 @@ function renderBoards() {
     const statusBadge = an.active
       ? `<span class="status-pill ${an.level}"><i class="dot ${an.level}"></i>${an.label}</span>`
       : `<span class="status-pill"><i class="dot"></i>${timeText}</span>`;
-    const boardTone = an.active ? `is-${an.level}` : "is-off";
 
-    const detailParts = [];
-    if (an.active && typeof last.temp === "number") {
-      detailParts.push(`Suhu: ${fmt(last.temp, "temp")} °C (${an.tInfo.state === "ideal" ? "Ideal 18–22 °C" : an.tInfo.text})`);
-    }
-    if (an.active && typeof last.hum === "number") {
-      detailParts.push(`RH: ${fmt(last.hum, "hum")}% (${an.hInfo.state === "ideal" ? "Ideal 80–90%" : an.hInfo.text})`);
-    }
-
-    const insideStatusBox = an.active
-      ? `<div class="board-status-box ${an.level}">
-          <span class="board-status-label ${an.level}"><i class="dot ${an.level}"></i>Status: ${an.label}</span>
-          <span class="board-status-detail">${detailParts.join(" · ")}</span>
-        </div>`
-      : `<div class="board-status-box">
-          <span class="board-status-label"><i class="dot"></i>Status: ${timeText}</span>
-          <span class="board-status-detail">Menunggu data suhu &amp; kelembapan udara</span>
-        </div>`;
-
-    return `<section class="card board ${boardTone}${state.focus === b.id ? " focus" : ""}" id="board-${b.id}">
+    return `<section class="card board ${state.focus === b.id ? "focus" : ""}" id="board-${b.id}">
       <div class="card-head">
         <span class="card-title">${labelTitik}</span>
         <span class="state">${statusBadge}${an.active ? `<span>${timeText}</span>` : ""}</span>
       </div>
       <div class="gauges">${gauges}</div>
-      ${insideStatusBox}
     </section>`;
   }).join("");
 }
@@ -1414,8 +1104,7 @@ function renderSide() {
     return `<li><button type="button" data-key="${k}" class="${state.metricFilter === k ? "active" : ""}">${ICONS[k]}<span>${c.label} (${c.unit})</span></button></li>`;
   }).join("");
 
-  const on = CONFIG.boards.filter(b => info(b).online).length;
-  $("side-online").textContent = on + " / " + CONFIG.boards.length;
+  $("side-online").textContent = CONFIG.boards.filter(b => info(b).online).length + " / " + CONFIG.boards.length;
 }
 
 function renderBanner() {
@@ -1457,15 +1146,8 @@ function niceTicks(min, max, n) {
   return { ticks, step };
 }
 
-function visibleKeys() {
-  return state.metricFilter ? [state.metricFilter] : KEYS;
-}
-
-function visibleBoards() {
-  return state.focus
-    ? CONFIG.boards.filter(b => b.id === state.focus)
-    : CONFIG.boards;
-}
+function visibleKeys() { return state.metricFilter ? [state.metricFilter] : KEYS; }
+function visibleBoards() { return state.focus ? CONFIG.boards.filter(b => b.id === state.focus) : CONFIG.boards; }
 
 function buildChartShells() {
   const shownBoards = visibleBoards();
@@ -1474,9 +1156,7 @@ function buildChartShells() {
     return `<button type="button" data-id="${b.id}" title="Klik untuk memilih/melepas ${boardFullLabel(b)}"><i style="background:${COLORS[idx % COLORS.length]}"></i>${boardFullLabel(b)}</button>`;
   }).join("");
 
-  $("grafik-title").textContent = state.focus
-    ? `Grafik — ${boardFullLabel(shownBoards[0])}`
-    : "Grafik";
+  $("grafik-title").textContent = state.focus ? `Grafik — ${boardFullLabel(shownBoards[0])}` : "Grafik";
 
   $("charts").innerHTML = visibleKeys().map(k => {
     const c = CONFIG.metrics[k];
@@ -1494,20 +1174,17 @@ function renderChart(key) {
   const el = $("chart-" + key);
   if (!el) return;
   const cfg = CONFIG.metrics[key];
-  const W = Math.max(280, el.clientWidth), H = window.innerWidth < 600 ? 200 : 235;
+  const W = Math.max(280, el.clientWidth), H = window.innerWidth < 600 ? 195 : 225;
   const m = { l: 42, r: 12, t: 10, b: 26 };
   const { t0, t1, dateStr } = getWindowBounds(Date.now());
   const GAP = CONFIG.offlineAfterMs;
 
-  const shownBoards = visibleBoards();
-  const series = shownBoards.map(b => {
+  const series = visibleBoards().map(b => {
     const idx = CONFIG.boards.findIndex(item => item.id === b.id);
     return {
       b,
       color: COLORS[idx % COLORS.length],
-      pts: state.rows[b.id]
-        .filter(r => r.ts >= t0 && r.ts <= t1 && typeof r[key] === "number")
-        .map(r => [r.ts, r[key]]),
+      pts: state.rows[b.id].filter(r => r.ts >= t0 && r.ts <= t1 && typeof r[key] === "number").map(r => [r.ts, r[key]]),
     };
   });
 
@@ -1530,20 +1207,15 @@ function renderChart(key) {
   const dec = step < 1 ? 1 : 0;
 
   let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
-
   const b0 = Math.max(cfg.ok[0], y0), b1 = Math.min(cfg.ok[1], y1);
-  if (b1 > b0) s += `<rect x="${m.l}" y="${Y(b1).toFixed(1)}" width="${W - m.l - m.r}" height="${(Y(b0) - Y(b1)).toFixed(1)}" fill="var(--ok)" opacity=".09"/>`;
+  if (b1 > b0) s += `<rect x="${m.l}" y="${Y(b1).toFixed(1)}" width="${W - m.l - m.r}" height="${(Y(b0) - Y(b1)).toFixed(1)}" fill="var(--ok)" opacity=".08"/>`;
 
   ticks.filter(v => v >= y0 - 1e-9 && v <= y1 + 1e-9).forEach(v => {
     s += `<line class="grid-line" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/>`;
     s += `<text class="axis" x="${m.l - 7}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${v.toFixed(dec)}</text>`;
   });
 
-  const stepT = state.rangeH <= 1 ? 600e3
-    : state.rangeH <= 3 ? 1800e3
-    : state.rangeH <= 8 ? 3600e3
-    : state.rangeH <= 16 ? 2 * 3600e3
-    : 4 * 3600e3;
+  const stepT = state.rangeH <= 1 ? 600e3 : state.rangeH <= 3 ? 1800e3 : state.rangeH <= 8 ? 3600e3 : state.rangeH <= 16 ? 2 * 3600e3 : 4 * 3600e3;
   const off = -new Date().getTimezoneOffset() * 60000;
   for (let t = Math.ceil((t0 + off) / stepT) * stepT - off; t <= t1; t += stepT) {
     s += `<text class="axis" x="${X(t).toFixed(1)}" y="${H - 8}" text-anchor="middle">${hhmm(t)}</text>`;
@@ -1560,10 +1232,8 @@ function renderChart(key) {
       seg.push(p);
     });
     flush();
-    if (d) s += `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" opacity=".94"/>`;
-    pts.forEach(p => {
-      s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.7" fill="${color}" opacity=".94"/>`;
-    });
+    if (d) s += `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>`;
+    pts.forEach(p => { s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.5" fill="${color}" opacity=".92"/>`; });
   });
 
   s += `<line class="vline" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" style="display:none"/>`
@@ -1571,8 +1241,7 @@ function renderChart(key) {
     + `</svg><div class="tip"></div>`;
   el.innerHTML = s;
 
-  const svg = el.querySelector("svg"), vline = el.querySelector(".vline"), tip = el.querySelector(".tip");
-  const area = el.querySelector(".hover-area");
+  const svg = el.querySelector("svg"), vline = el.querySelector(".vline"), tip = el.querySelector(".tip"), area = el.querySelector(".hover-area");
 
   function showAt(px) {
     const t = t0 + (px - m.l) / (W - m.l - m.r) * (t1 - t0);
@@ -1592,9 +1261,7 @@ function renderChart(key) {
     });
     if (best === null || bestDist > GAP) { hideTip(); return; }
     const cx = X(best);
-    vline.setAttribute("x1", cx.toFixed(1));
-    vline.setAttribute("x2", cx.toFixed(1));
-    vline.style.display = "";
+    vline.setAttribute("x1", cx.toFixed(1)); vline.setAttribute("x2", cx.toFixed(1)); vline.style.display = "";
 
     const rowsHtml = series.map(sr => {
       const found = sr.pts.find(p => Math.abs(p[0] - best) <= 1000);
@@ -1602,25 +1269,19 @@ function renderChart(key) {
     }).join("");
     tip.innerHTML = `<div class="tip-t">${ymd(best)} ${hhmmss(best)}</div>${rowsHtml}`;
     tip.style.display = "block";
-    const tw = tip.offsetWidth || 180;
-    const left = Math.min(W - tw - 6, Math.max(6, cx + 10));
-    tip.style.left = left + "px";
+    tip.style.left = Math.min(W - (tip.offsetWidth || 180) - 6, Math.max(6, cx + 10)) + "px";
   }
-  function hideTip() {
-    vline.style.display = "none";
-    tip.style.display = "none";
-  }
+  function hideTip() { vline.style.display = "none"; tip.style.display = "none"; }
+
   area.addEventListener("mousemove", e => {
     const rect = svg.getBoundingClientRect();
-    const px = (e.clientX - rect.left) * (W / rect.width);
-    showAt(px);
+    showAt((e.clientX - rect.left) * (W / rect.width));
   });
   area.addEventListener("mouseleave", hideTip);
   area.addEventListener("touchstart", e => {
     if (!e.touches.length) return;
     const rect = svg.getBoundingClientRect();
-    const px = (e.touches[0].clientX - rect.left) * (W / rect.width);
-    showAt(px);
+    showAt((e.touches[0].clientX - rect.left) * (W / rect.width));
   }, { passive: true });
 }
 
@@ -1632,68 +1293,43 @@ function renderCharts() {
 
 function syncLegend() {
   document.querySelectorAll(".legend button[data-id]").forEach(btn => {
-    const id = btn.getAttribute("data-id");
-    btn.classList.toggle("active", state.focus === id);
+    btn.classList.toggle("active", state.focus === btn.getAttribute("data-id"));
   });
 }
 
 function selectBoard(id, scrollToTarget = false) {
   state.focus = state.focus === id ? null : id;
-  renderSide();
-  renderBoards();
-  renderRecommendations();
-  renderOverallAnalysis();
-  renderCharts();
-  if (scrollToTarget) {
-    $("boards").scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
+  renderSide(); renderBoards(); renderRecommendations(); renderOverallAnalysis(); renderCharts();
+  if (scrollToTarget) $("boards").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function render() {
-  renderSide();
-  renderBanner();
-  renderBoards();
-  renderRecommendations();
-  renderOverallAnalysis();
-  renderCharts();
+  renderSide(); renderBanner(); renderBoards(); renderRecommendations(); renderOverallAnalysis(); renderCharts();
   const nowStr = hhmmss(Date.now());
   $("updated").textContent = "Update: " + nowStr;
   $("side-updated").textContent = nowStr;
 }
 
 // ---------- events ----------
-$("nav-rec").addEventListener("click", () => {
-  $("recommendations").scrollIntoView({ behavior: "smooth", block: "start" });
-});
-
+$("nav-rec").addEventListener("click", () => $("recommendations").scrollIntoView({ behavior: "smooth", block: "start" }));
 $("side-list").addEventListener("click", e => {
   const btn = e.target.closest("button[data-id]");
-  if (!btn) return;
-  selectBoard(btn.getAttribute("data-id"), true);
+  if (btn) selectBoard(btn.getAttribute("data-id"), true);
 });
-
 $("btn-reset-focus").addEventListener("click", () => {
   state.focus = null;
-  renderSide();
-  renderBoards();
-  renderRecommendations();
-  renderOverallAnalysis();
-  renderCharts();
+  renderSide(); renderBoards(); renderRecommendations(); renderOverallAnalysis(); renderCharts();
 });
-
 $("charts").addEventListener("click", e => {
   const btn = e.target.closest(".legend button[data-id]");
-  if (!btn) return;
-  selectBoard(btn.getAttribute("data-id"), false);
+  if (btn) selectBoard(btn.getAttribute("data-id"), false);
 });
-
 $("side-metrics").addEventListener("click", e => {
   const btn = e.target.closest("button[data-key]");
   if (!btn) return;
   const k = btn.getAttribute("data-key");
   state.metricFilter = state.metricFilter === k ? null : k;
-  renderSide();
-  renderCharts();
+  renderSide(); renderCharts();
   $("grafik-head").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
@@ -1713,7 +1349,6 @@ window.addEventListener("resize", () => {
   resizeTimer = setTimeout(() => visibleKeys().forEach(renderChart), 120);
 });
 
-// ---------- start ----------
 initDateControl();
 initRangeControl();
 render();
