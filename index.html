@@ -295,12 +295,12 @@
   .g { text-align: center; min-width: 0; }
   .gauge { width: 100%; max-width: 185px; height: auto; display: block; margin: 0 auto; }
   .z { fill: none; stroke-width: 9.5; stroke-linecap: butt; }
-  /* 5 warna zona gauge: Merah kiri -> Oranye/Kuning kiri -> Hijau -> Oranye/Kuning kanan -> Merah kanan */
-  .z-bad-low  { stroke: #dc2626; } /* Terlalu rendah (Merah kiri) */
-  .z-low      { stroke: #f59e0b; } /* Rendah (Oranye/Kuning kiri) */
-  .z-ok       { stroke: #16a34a; } /* Ideal (Hijau) */
-  .z-high     { stroke: #ea580c; } /* Tinggi (Oranye/Kuning kanan) */
-  .z-bad-high { stroke: #b91c1c; } /* Terlalu tinggi (Merah kanan) */
+  /* 5 warna busur gauge: Biru -> Oranye -> Hijau -> Kuning -> Merah */
+  .z-bad-low  { stroke: #2563eb; } /* Terlalu rendah = Biru */
+  .z-low      { stroke: #f97316; } /* Rendah = Oranye */
+  .z-ok       { stroke: #16a34a; } /* Ideal = Hijau */
+  .z-high     { stroke: #eab308; } /* Tinggi = Kuning */
+  .z-bad-high { stroke: #dc2626; } /* Terlalu tinggi = Merah */
   .z-off      { stroke: #dcebe1; }
   .needle { stroke: var(--needle); stroke-width: 2.5; stroke-linecap: round; }
   .hub { fill: var(--needle); }
@@ -593,7 +593,7 @@
       <section class="card analysis-card" id="recommendations">
         <div class="section-bar">
           <h2>Rekomendasi Tindakan</h2>
-          <span>Setpoint: Suhu 17–22 °C · RH 70–80%</span>
+          <span>Setpoint: Suhu 18–22 °C · RH 80–90%</span>
         </div>
         <p class="sec-sub">Arahan pemeriksaan dan tindakan berdasarkan kondisi suhu, kelembapan udara (RH), serta kombinasi keduanya.</p>
         <div id="rec-content"></div>
@@ -658,19 +658,20 @@ const CONFIG = {
   sendIntervalMin: 1,
   offlineAfterMs: 5 * 60 * 1000,
 
-  // Standar kategori:
-  // Suhu: <15 Terlalu rendah | 15-<17 Rendah | 17-22 Ideal | >22-29 Tinggi | >29 Terlalu tinggi
-  // RH  : <60 Terlalu rendah | 60-<70 Rendah | 70-80 Ideal | >80-85 Tinggi | >85-100 Terlalu tinggi
+  // Standar kategori sesuai gambar:
+  // Suhu: <15 Terlalu rendah | 15-<18 Rendah | 18-22 Ideal | >22-29 Tinggi | >29 Terlalu tinggi
+  // RH  : <60 Terlalu rendah | 60-<80 Rendah | 80-90 Ideal | >85-90 Tinggi (transisi) | >90-100 Terlalu tinggi
   metrics: {
     temp: {
       label: "Suhu Udara",
       unit: "°C",
-      ok: [17, 22],
-      warn: [15, 29],
+      ok: [18, 22],
+      lowRange: [15, 18],
+      highRange: [22, 29],
       zones: [
         [0,  15, "bad-low"],
-        [15, 17, "low"],
-        [17, 22, "ok"],
+        [15, 18, "low"],
+        [18, 22, "ok"],
         [22, 29, "high"],
         [29, 40, "bad-high"],
       ],
@@ -678,14 +679,15 @@ const CONFIG = {
     hum: {
       label: "Kelembapan Udara",
       unit: "%",
-      ok: [70, 80],
-      warn: [60, 85],
+      ok: [80, 90],
+      lowRange: [60, 80],
+      highRange: [85, 90],
       zones: [
         [0,  60,  "bad-low"],
-        [60, 70,  "low"],
-        [70, 80,  "ok"],
-        [80, 85,  "high"],
-        [85, 100, "bad-high"],
+        [60, 80,  "low"],
+        [80, 85,  "ok"],
+        [85, 90,  "high"],
+        [90, 100, "bad-high"],
       ],
     },
   },
@@ -738,15 +740,16 @@ function check(value, cfg) {
   if (value >= cfg.ok[0] && value <= cfg.ok[1]) {
     return { level: "ok", text: "Ideal", state: "ideal" };
   }
-  const dir = value < cfg.ok[0] ? "low" : "high";
-  const inWarn = value >= cfg.warn[0] && value <= cfg.warn[1];
-  return {
-    level: inWarn ? "warn" : "bad",
-    text: inWarn
-      ? (dir === "low" ? "Rendah" : "Tinggi")
-      : (dir === "low" ? "Terlalu rendah" : "Terlalu tinggi"),
-    state: dir,
-  };
+  if (value < cfg.lowRange[0]) {
+    return { level: "bad", text: "Terlalu rendah", state: "low" };
+  }
+  if (value < cfg.lowRange[1]) {
+    return { level: "warn", text: "Rendah", state: "low" };
+  }
+  if (value <= cfg.highRange[1]) {
+    return { level: "warn", text: "Tinggi", state: "high" };
+  }
+  return { level: "bad", text: "Terlalu tinggi", state: "high" };
 }
 
 function fmt(v, key) { return key === "temp" ? v.toFixed(1) : String(Math.round(v)); }
@@ -961,7 +964,7 @@ function tempAdvice(tState) {
   if (tState === "high") {
     return "Tingkatkan pertukaran udara melalui ventilasi alami dan periksa kemungkinan peningkatan panas akibat paparan matahari.";
   }
-  return "Suhu berada dalam rentang acuan (17–22 °C). Pertahankan kondisi lingkungan.";
+  return "Suhu berada dalam rentang acuan (18–22 °C). Pertahankan kondisi lingkungan.";
 }
 
 function humAdvice(hState) {
@@ -971,7 +974,7 @@ function humAdvice(hState) {
   if (hState === "high") {
     return "Tingkatkan sirkulasi udara dan periksa kemungkinan kondensasi atau kelembapan berlebih pada area tanaman.";
   }
-  return "Kelembapan berada dalam rentang acuan (70–80%). Pertahankan kondisi lingkungan.";
+  return "Kelembapan berada dalam rentang acuan (80–90%). Pertahankan kondisi lingkungan.";
 }
 
 function comboAdvice(tInfo, hInfo) {
@@ -1027,14 +1030,14 @@ function renderRecommendations() {
 
     tempLines.push(`
       <div class="rec-item-line">
-        <b>${b.name} — ${tStr} (${an.tInfo.state === "ideal" ? "Ideal 17–22 °C" : an.tInfo.text})</b>
+        <b>${b.name} — ${tStr} (${an.tInfo.state === "ideal" ? "Ideal 18–22 °C" : an.tInfo.text})</b>
         <span>${tempAdvice(an.tInfo.state)}</span>
       </div>
     `);
 
     humLines.push(`
       <div class="rec-item-line">
-        <b>${b.name} — ${hStr} (${an.hInfo.state === "ideal" ? "Ideal 70–80%" : an.hInfo.text})</b>
+        <b>${b.name} — ${hStr} (${an.hInfo.state === "ideal" ? "Ideal 80–90%" : an.hInfo.text})</b>
         <span>${humAdvice(an.hInfo.state)}</span>
       </div>
     `);
@@ -1070,11 +1073,11 @@ function renderRecommendations() {
   recEl.innerHTML = `
     <div class="rec-split">
       <div class="rec-box">
-        <h3>Suhu Udara (Ideal 17–22 °C)</h3>
+        <h3>Suhu Udara (Ideal 18–22 °C)</h3>
         ${tempLines.join("")}
       </div>
       <div class="rec-box">
-        <h3>Kelembapan Udara (Ideal 70–80%)</h3>
+        <h3>Kelembapan Udara (Ideal 80–90%)</h3>
         ${humLines.join("")}
       </div>
     </div>
@@ -1168,7 +1171,7 @@ function renderOverallAnalysis() {
     <div class="overall-box">
       <h3>Rata-rata Suhu dan Kelembapan</h3>
       <div class="overall-big">T<sub>avg</sub> = ${tAvgStr} · RH<sub>avg</sub> = ${hAvgStr}</div>
-      <div class="overall-sub">Rentang ${state.rangeH} jam terakhir · Ideal: 17–22 °C &amp; 70–80%</div>
+      <div class="overall-sub">Rentang ${state.rangeH} jam terakhir · Ideal: 18–22 °C &amp; 80–90%</div>
     </div>
     <div class="overall-box">
       <h3>Suhu Tertinggi dan Terendah</h3>
@@ -1209,10 +1212,10 @@ function renderBoards() {
 
     const detailParts = [];
     if (an.active && typeof last.temp === "number") {
-      detailParts.push(`Suhu: ${fmt(last.temp, "temp")} °C (${an.tInfo.state === "ideal" ? "Ideal 17–22 °C" : an.tInfo.text})`);
+      detailParts.push(`Suhu: ${fmt(last.temp, "temp")} °C (${an.tInfo.state === "ideal" ? "Ideal 18–22 °C" : an.tInfo.text})`);
     }
     if (an.active && typeof last.hum === "number") {
-      detailParts.push(`RH: ${fmt(last.hum, "hum")}% (${an.hInfo.state === "ideal" ? "Ideal 70–80%" : an.hInfo.text})`);
+      detailParts.push(`RH: ${fmt(last.hum, "hum")}% (${an.hInfo.state === "ideal" ? "Ideal 80–90%" : an.hInfo.text})`);
     }
 
     const insideStatusBox = an.active
@@ -1270,7 +1273,7 @@ function renderBanner() {
   });
   let text, dot;
   if (!any) { text = "Belum ada data masuk."; dot = ""; }
-  else if (!issues.length && !offline.length) { text = "Semua titik aktif dalam kondisi normal (Suhu 17–22 °C · RH 70–80%)."; dot = "ok"; }
+  else if (!issues.length && !offline.length) { text = "Semua titik aktif dalam kondisi normal (Suhu 18–22 °C · RH 80–90%)."; dot = "ok"; }
   else {
     const parts = [];
     if (issues.length) parts.push(issues.join(" · "));
