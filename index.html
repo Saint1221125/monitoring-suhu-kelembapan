@@ -295,12 +295,12 @@
   .g { text-align: center; min-width: 0; }
   .gauge { width: 100%; max-width: 185px; height: auto; display: block; margin: 0 auto; }
   .z { fill: none; stroke-width: 9.5; stroke-linecap: butt; }
-  /* 5 warna zona gauge sesuai range kategori */
-  .z-bad-low  { stroke: #2563eb; } /* Terlalu rendah (Biru) */
-  .z-low      { stroke: #eab308; } /* Rendah (Kuning) */
+  /* 5 warna zona gauge: Merah kiri -> Oranye/Kuning kiri -> Hijau -> Oranye/Kuning kanan -> Merah kanan */
+  .z-bad-low  { stroke: #dc2626; } /* Terlalu rendah (Merah kiri) */
+  .z-low      { stroke: #f59e0b; } /* Rendah (Oranye/Kuning kiri) */
   .z-ok       { stroke: #16a34a; } /* Ideal (Hijau) */
-  .z-high     { stroke: #f97316; } /* Tinggi (Oranye) */
-  .z-bad-high { stroke: #dc2626; } /* Terlalu tinggi (Merah) */
+  .z-high     { stroke: #ea580c; } /* Tinggi (Oranye/Kuning kanan) */
+  .z-bad-high { stroke: #b91c1c; } /* Terlalu tinggi (Merah kanan) */
   .z-off      { stroke: #dcebe1; }
   .needle { stroke: var(--needle); stroke-width: 2.5; stroke-linecap: round; }
   .hub { fill: var(--needle); }
@@ -593,7 +593,7 @@
       <section class="card analysis-card" id="recommendations">
         <div class="section-bar">
           <h2>Rekomendasi Tindakan</h2>
-          <span>Setpoint: Suhu 17–21 °C · RH 70–80%</span>
+          <span>Setpoint: Suhu 17–22 °C · RH 70–80%</span>
         </div>
         <p class="sec-sub">Arahan pemeriksaan dan tindakan berdasarkan kondisi suhu, kelembapan udara (RH), serta kombinasi keduanya.</p>
         <div id="rec-content"></div>
@@ -659,20 +659,20 @@ const CONFIG = {
   offlineAfterMs: 5 * 60 * 1000,
 
   // Standar kategori:
-  // Suhu: <15 Terlalu rendah | 15-<17 Rendah | 17-21 Ideal | >21-29 Tinggi | >29 Terlalu tinggi
-  // RH  : <60 Terlalu rendah | 60-<70 Rendah | 70-80 Ideal | >80-85 Tinggi | >85 Terlalu tinggi
+  // Suhu: <15 Terlalu rendah | 15-<17 Rendah | 17-22 Ideal | >22-29 Tinggi | >29 Terlalu tinggi
+  // RH  : <60 Terlalu rendah | 60-<70 Rendah | 70-80 Ideal | >80-85 Tinggi | >85-100 Terlalu tinggi
   metrics: {
     temp: {
       label: "Suhu Udara",
       unit: "°C",
-      ok: [17, 21],
+      ok: [17, 22],
       warn: [15, 29],
-      visualZones: [
-        [0,  8,  "bad-low"],
-        [8,  16, "low"],
-        [16, 24, "ok"],
-        [24, 32, "high"],
-        [32, 40, "bad-high"],
+      zones: [
+        [0,  15, "bad-low"],
+        [15, 17, "low"],
+        [17, 22, "ok"],
+        [22, 29, "high"],
+        [29, 40, "bad-high"],
       ],
     },
     hum: {
@@ -680,12 +680,12 @@ const CONFIG = {
       unit: "%",
       ok: [70, 80],
       warn: [60, 85],
-      visualZones: [
-        [0,   20,  "bad-low"],
-        [20,  40,  "low"],
-        [40,  60,  "ok"],
-        [60,  80,  "high"],
-        [80,  100, "bad-high"],
+      zones: [
+        [0,  60,  "bad-low"],
+        [60, 70,  "low"],
+        [70, 80,  "ok"],
+        [80, 85,  "high"],
+        [85, 100, "bad-high"],
       ],
     },
   },
@@ -918,7 +918,7 @@ function downloadExcel() {
   }
 }
 
-// ---------- gauge (5 warna sesuai kategori) ----------
+// ---------- gauge (5 warna sesuai range masing-masing metrik) ----------
 const START = -120, SWEEP = 240;
 function polar(cx, cy, r, deg) {
   const a = (deg - 90) * Math.PI / 180;
@@ -935,7 +935,7 @@ function gauge(key, value, active, level) {
 
   let s = `<svg class="gauge" viewBox="0 0 160 120" role="img" aria-label="${cfg.label}">`;
   if (active) {
-    cfg.visualZones.forEach(([lo, hi, cls]) => {
+    cfg.zones.forEach(([lo, hi, cls]) => {
       lo = Math.max(lo, mn); hi = Math.min(hi, mx);
       if (hi > lo) s += `<path class="z z-${cls}" d="${arc(cx, cy, r, ang(lo), ang(hi))}"/>`;
     });
@@ -961,7 +961,7 @@ function tempAdvice(tState) {
   if (tState === "high") {
     return "Tingkatkan pertukaran udara melalui ventilasi alami dan periksa kemungkinan peningkatan panas akibat paparan matahari.";
   }
-  return "Suhu berada dalam rentang acuan (17–21 °C). Pertahankan kondisi lingkungan.";
+  return "Suhu berada dalam rentang acuan (17–22 °C). Pertahankan kondisi lingkungan.";
 }
 
 function humAdvice(hState) {
@@ -1027,7 +1027,7 @@ function renderRecommendations() {
 
     tempLines.push(`
       <div class="rec-item-line">
-        <b>${b.name} — ${tStr} (${an.tInfo.state === "ideal" ? "Ideal 17–21 °C" : an.tInfo.text})</b>
+        <b>${b.name} — ${tStr} (${an.tInfo.state === "ideal" ? "Ideal 17–22 °C" : an.tInfo.text})</b>
         <span>${tempAdvice(an.tInfo.state)}</span>
       </div>
     `);
@@ -1070,7 +1070,7 @@ function renderRecommendations() {
   recEl.innerHTML = `
     <div class="rec-split">
       <div class="rec-box">
-        <h3>Suhu Udara (Ideal 17–21 °C)</h3>
+        <h3>Suhu Udara (Ideal 17–22 °C)</h3>
         ${tempLines.join("")}
       </div>
       <div class="rec-box">
@@ -1168,7 +1168,7 @@ function renderOverallAnalysis() {
     <div class="overall-box">
       <h3>Rata-rata Suhu dan Kelembapan</h3>
       <div class="overall-big">T<sub>avg</sub> = ${tAvgStr} · RH<sub>avg</sub> = ${hAvgStr}</div>
-      <div class="overall-sub">Rentang ${state.rangeH} jam terakhir · Ideal: 17–21 °C &amp; 70–80%</div>
+      <div class="overall-sub">Rentang ${state.rangeH} jam terakhir · Ideal: 17–22 °C &amp; 70–80%</div>
     </div>
     <div class="overall-box">
       <h3>Suhu Tertinggi dan Terendah</h3>
@@ -1209,7 +1209,7 @@ function renderBoards() {
 
     const detailParts = [];
     if (an.active && typeof last.temp === "number") {
-      detailParts.push(`Suhu: ${fmt(last.temp, "temp")} °C (${an.tInfo.state === "ideal" ? "Ideal 17–21 °C" : an.tInfo.text})`);
+      detailParts.push(`Suhu: ${fmt(last.temp, "temp")} °C (${an.tInfo.state === "ideal" ? "Ideal 17–22 °C" : an.tInfo.text})`);
     }
     if (an.active && typeof last.hum === "number") {
       detailParts.push(`RH: ${fmt(last.hum, "hum")}% (${an.hInfo.state === "ideal" ? "Ideal 70–80%" : an.hInfo.text})`);
@@ -1270,7 +1270,7 @@ function renderBanner() {
   });
   let text, dot;
   if (!any) { text = "Belum ada data masuk."; dot = ""; }
-  else if (!issues.length && !offline.length) { text = "Semua titik aktif dalam kondisi normal (Suhu 17–21 °C · RH 70–80%)."; dot = "ok"; }
+  else if (!issues.length && !offline.length) { text = "Semua titik aktif dalam kondisi normal (Suhu 17–22 °C · RH 70–80%)."; dot = "ok"; }
   else {
     const parts = [];
     if (issues.length) parts.push(issues.join(" · "));
