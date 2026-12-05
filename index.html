@@ -149,7 +149,29 @@
 
   .side-hint { font-size: .72rem; color: var(--muted); margin: 0 0 2px; }
   .board.focus { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(21, 128, 61, .22); }
-  .legend span { transition: opacity .15s; }
+  .legend button {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    padding: 2px 8px;
+    font-size: .78rem;
+    color: var(--muted);
+    font-weight: 500;
+    transition: opacity .15s, background .15s, border-color .15s;
+  }
+  .legend button:hover {
+    background: #eef8f1;
+    border-color: var(--line);
+    color: var(--text);
+  }
+  .legend button.active {
+    background: var(--brand-soft);
+    border-color: var(--brand-border);
+    color: var(--text);
+    font-weight: 700;
+  }
   .side-stat {
     display: flex;
     justify-content: space-between;
@@ -478,9 +500,9 @@
     outline: none;
   }
 
-  .charts { display: grid; gap: 14px; }
+  .charts { display: grid; gap: 14px; scroll-margin-top: 16px; }
   .chart-card { padding: 14px 18px 12px; }
-  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); font-weight: 500; }
+  .legend { display: flex; gap: 6px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); font-weight: 500; }
   .legend i, .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
   .chart { position: relative; }
   .chart svg { display: block; width: 100%; }
@@ -658,7 +680,7 @@ const CONFIG = {
   sendIntervalMin: 1,
   offlineAfterMs: 5 * 60 * 1000,
 
-  // Standar kategori sesuai gambar:
+  // Standar kategori:
   // Suhu: <15 Terlalu rendah | 15-<18 Rendah | 18-22 Ideal | >22-29 Tinggi | >29 Terlalu tinggi
   // RH  : <60 Terlalu rendah | 60-<80 Rendah | 80-90 Ideal | >85-90 Tinggi (transisi) | >90-100 Terlalu tinggi
   metrics: {
@@ -699,7 +721,8 @@ const ICONS = {
   hum:  `<svg class="ico ico-hum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`,
 };
 
-const COLORS = ["#2563eb", "#0d9488", "#16a34a", "#d97706"];
+// Titik A (Biru), Titik B (Merah), Titik C (Hijau), Titik D (Oranye)
+const COLORS = ["#2563eb", "#dc2626", "#16a34a", "#ea580c"];
 const SCALE  = { temp: [0, 40], hum: [0, 100] };
 const KEYS   = ["temp", "hum"];
 const MAX_RANGE = 24 * 3600e3;
@@ -1303,7 +1326,7 @@ function visibleKeys() {
 
 function buildChartShells() {
   const legend = CONFIG.boards.map((b, i) =>
-    `<span data-id="${b.id}"><i style="background:${COLORS[i % COLORS.length]}"></i>${b.name}</span>`).join("");
+    `<button type="button" data-id="${b.id}" title="Tampilkan/sorot grafik ${b.name}"><i style="background:${COLORS[i % COLORS.length]}"></i>${b.name}</button>`).join("");
   $("charts").innerHTML = visibleKeys().map(k => {
     const c = CONFIG.metrics[k];
     return `<section class="card chart-card" id="chart-card-${k}">
@@ -1452,11 +1475,28 @@ function renderCharts() {
 }
 
 function syncLegend() {
-  document.querySelectorAll(".legend span").forEach(sp => {
-    const id = sp.getAttribute("data-id");
-    sp.style.opacity = state.focus && state.focus !== id ? ".35" : "1";
-    sp.style.fontWeight = state.focus === id ? "700" : "";
+  document.querySelectorAll(".legend button[data-id]").forEach(btn => {
+    const id = btn.getAttribute("data-id");
+    const isActive = state.focus === id;
+    btn.classList.toggle("active", isActive);
+    btn.style.opacity = state.focus && !isActive ? ".4" : "1";
   });
+}
+
+function toggleFocusBoard(id, scrollToCharts = false) {
+  state.focus = state.focus === id ? null : id;
+  renderSide();
+  renderBoards();
+  renderOverallAnalysis();
+  renderCharts();
+  if (state.focus) {
+    if (scrollToCharts) {
+      $("charts").scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      const card = $("board-" + state.focus);
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
 }
 
 function render() {
@@ -1479,16 +1519,13 @@ $("nav-rec").addEventListener("click", () => {
 $("side-list").addEventListener("click", e => {
   const btn = e.target.closest("button[data-id]");
   if (!btn) return;
-  const id = btn.getAttribute("data-id");
-  state.focus = state.focus === id ? null : id;
-  renderSide();
-  renderBoards();
-  renderOverallAnalysis();
-  renderCharts();
-  if (state.focus) {
-    const card = $("board-" + state.focus);
-    if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
+  toggleFocusBoard(btn.getAttribute("data-id"), false);
+});
+
+$("charts").addEventListener("click", e => {
+  const btn = e.target.closest(".legend button[data-id]");
+  if (!btn) return;
+  toggleFocusBoard(btn.getAttribute("data-id"), true);
 });
 
 $("side-metrics").addEventListener("click", e => {
