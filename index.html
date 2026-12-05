@@ -295,10 +295,13 @@
   .g { text-align: center; min-width: 0; }
   .gauge { width: 100%; max-width: 185px; height: auto; display: block; margin: 0 auto; }
   .z { fill: none; stroke-width: 9.5; stroke-linecap: butt; }
-  .z-ok { stroke: var(--ok); }
-  .z-warn { stroke: var(--warn); }
-  .z-bad { stroke: var(--bad); }
-  .z-off { stroke: #dcebe1; }
+  /* 5 warna zona gauge sesuai range kategori */
+  .z-bad-low  { stroke: #dc2626; } /* Terlalu rendah */
+  .z-low      { stroke: #eab308; } /* Rendah */
+  .z-ok       { stroke: #16a34a; } /* Ideal */
+  .z-high     { stroke: #f97316; } /* Tinggi */
+  .z-bad-high { stroke: #b91c1c; } /* Terlalu tinggi */
+  .z-off      { stroke: #dcebe1; }
   .needle { stroke: var(--needle); stroke-width: 2.5; stroke-linecap: round; }
   .hub { fill: var(--needle); }
   .g-val { font-size: 20px; font-weight: 700; fill: var(--text); }
@@ -655,12 +658,38 @@ const CONFIG = {
   sendIntervalMin: 1,
   offlineAfterMs: 5 * 60 * 1000,
 
-  // Setpoint ideal sesuai gambar standar:
+  // Standar kategori:
   // Suhu: <15 Terlalu rendah | 15-<17 Rendah | 17-21 Ideal | >21-29 Tinggi | >29 Terlalu tinggi
   // RH  : <60 Terlalu rendah | 60-<70 Rendah | 70-80 Ideal | >80-85 Tinggi | >85 Terlalu tinggi
   metrics: {
-    temp: { label: "Suhu Udara",       unit: "°C", ok: [17, 21], warn: [15, 29] },
-    hum:  { label: "Kelembapan Udara", unit: "%",  ok: [70, 80], warn: [60, 85] },
+    temp: {
+      label: "Suhu Udara",
+      unit: "°C",
+      ok: [17, 21],
+      warn: [15, 29],
+      // Proporsi visual 5 segmen di busur gauge (0..40) agar 5 warna tampak jelas
+      visualZones: [
+        [0,  8,  "bad-low"],
+        [8,  16, "low"],
+        [16, 24, "ok"],
+        [24, 32, "high"],
+        [32, 40, "bad-high"],
+      ],
+    },
+    hum: {
+      label: "Kelembapan Udara",
+      unit: "%",
+      ok: [70, 80],
+      warn: [60, 85],
+      // Proporsi visual 5 segmen di busur gauge (0..100) agar 5 warna tampak jelas
+      visualZones: [
+        [0,  20, "bad-low"],
+        [20, 40, "low"],
+        [40, 60, "ok"],
+        [60, 80, "high"],
+        [80, 100, "bad-high"],
+      ],
+    },
   },
 };
 // ==================================================
@@ -891,7 +920,7 @@ function downloadExcel() {
   }
 }
 
-// ---------- gauge ----------
+// ---------- gauge (5 warna sesuai kategori) ----------
 const START = -120, SWEEP = 240;
 function polar(cx, cy, r, deg) {
   const a = (deg - 90) * Math.PI / 180;
@@ -908,11 +937,7 @@ function gauge(key, value, active, level) {
 
   let s = `<svg class="gauge" viewBox="0 0 160 120" role="img" aria-label="${cfg.label}">`;
   if (active) {
-    const zones = [
-      [mn, cfg.warn[0], "bad"], [cfg.warn[0], cfg.ok[0], "warn"], [cfg.ok[0], cfg.ok[1], "ok"],
-      [cfg.ok[1], cfg.warn[1], "warn"], [cfg.warn[1], mx, "bad"],
-    ];
-    zones.forEach(([lo, hi, cls]) => {
+    cfg.visualZones.forEach(([lo, hi, cls]) => {
       lo = Math.max(lo, mn); hi = Math.min(hi, mx);
       if (hi > lo) s += `<path class="z z-${cls}" d="${arc(cx, cy, r, ang(lo), ang(hi))}"/>`;
     });
