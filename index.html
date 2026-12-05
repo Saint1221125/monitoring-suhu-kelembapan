@@ -296,11 +296,11 @@
   .gauge { width: 100%; max-width: 185px; height: auto; display: block; margin: 0 auto; }
   .z { fill: none; stroke-width: 9.5; stroke-linecap: butt; }
   /* 5 warna zona gauge sesuai range kategori */
-  .z-bad-low  { stroke: #dc2626; } /* Terlalu rendah */
-  .z-low      { stroke: #eab308; } /* Rendah */
-  .z-ok       { stroke: #16a34a; } /* Ideal */
-  .z-high     { stroke: #f97316; } /* Tinggi */
-  .z-bad-high { stroke: #b91c1c; } /* Terlalu tinggi */
+  .z-bad-low  { stroke: #2563eb; } /* Terlalu rendah (Biru) */
+  .z-low      { stroke: #eab308; } /* Rendah (Kuning) */
+  .z-ok       { stroke: #16a34a; } /* Ideal (Hijau) */
+  .z-high     { stroke: #f97316; } /* Tinggi (Oranye) */
+  .z-bad-high { stroke: #dc2626; } /* Terlalu tinggi (Merah) */
   .z-off      { stroke: #dcebe1; }
   .needle { stroke: var(--needle); stroke-width: 2.5; stroke-linecap: round; }
   .hub { fill: var(--needle); }
@@ -667,7 +667,6 @@ const CONFIG = {
       unit: "°C",
       ok: [17, 21],
       warn: [15, 29],
-      // Proporsi visual 5 segmen di busur gauge (0..40) agar 5 warna tampak jelas
       visualZones: [
         [0,  8,  "bad-low"],
         [8,  16, "low"],
@@ -681,13 +680,12 @@ const CONFIG = {
       unit: "%",
       ok: [70, 80],
       warn: [60, 85],
-      // Proporsi visual 5 segmen di busur gauge (0..100) agar 5 warna tampak jelas
       visualZones: [
-        [0,  20, "bad-low"],
-        [20, 40, "low"],
-        [40, 60, "ok"],
-        [60, 80, "high"],
-        [80, 100, "bad-high"],
+        [0,   20,  "bad-low"],
+        [20,  40,  "low"],
+        [40,  60,  "ok"],
+        [60,  80,  "high"],
+        [80,  100, "bad-high"],
       ],
     },
   },
