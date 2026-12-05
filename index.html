@@ -590,7 +590,7 @@
       <section class="card analysis-card" id="recommendations">
         <div class="section-bar">
           <h2>Rekomendasi Tindakan</h2>
-          <span>Setpoint: Suhu 18–22 °C · RH 70–85%</span>
+          <span>Setpoint: Suhu 17–21 °C · RH 70–80%</span>
         </div>
         <p class="sec-sub">Arahan pemeriksaan dan tindakan berdasarkan kondisi suhu, kelembapan udara (RH), serta kombinasi keduanya.</p>
         <div id="rec-content"></div>
@@ -655,10 +655,12 @@ const CONFIG = {
   sendIntervalMin: 1,
   offlineAfterMs: 5 * 60 * 1000,
 
-  // Setpoint ideal: Suhu 18–22 °C, Kelembapan (RH) 70–85%
+  // Setpoint ideal sesuai gambar standar:
+  // Suhu: <15 Terlalu rendah | 15-<17 Rendah | 17-21 Ideal | >21-29 Tinggi | >29 Terlalu tinggi
+  // RH  : <60 Terlalu rendah | 60-<70 Rendah | 70-80 Ideal | >80-85 Tinggi | >85 Terlalu tinggi
   metrics: {
-    temp: { label: "Suhu Udara",       unit: "°C", ok: [18, 22], warn: [14, 26] },
-    hum:  { label: "Kelembapan Udara", unit: "%",  ok: [70, 85], warn: [60, 92] },
+    temp: { label: "Suhu Udara",       unit: "°C", ok: [17, 21], warn: [15, 29] },
+    hum:  { label: "Kelembapan Udara", unit: "%",  ok: [70, 80], warn: [60, 85] },
   },
 };
 // ==================================================
@@ -706,12 +708,16 @@ function setRange(h) {
 }
 
 function check(value, cfg) {
-  if (value >= cfg.ok[0] && value <= cfg.ok[1]) return { level: "ok", text: "Ideal", state: "ideal" };
+  if (value >= cfg.ok[0] && value <= cfg.ok[1]) {
+    return { level: "ok", text: "Ideal", state: "ideal" };
+  }
   const dir = value < cfg.ok[0] ? "low" : "high";
   const inWarn = value >= cfg.warn[0] && value <= cfg.warn[1];
   return {
     level: inWarn ? "warn" : "bad",
-    text: dir === "low" ? "Terlalu rendah" : "Terlalu tinggi",
+    text: inWarn
+      ? (dir === "low" ? "Rendah" : "Tinggi")
+      : (dir === "low" ? "Terlalu rendah" : "Terlalu tinggi"),
     state: dir,
   };
 }
@@ -750,14 +756,12 @@ function analyzePoint(last, online) {
     return { active: false, label: "Menunggu data", level: "off", tInfo: null, hInfo: null };
   }
 
-  const tInfo = hasT ? check(last.temp, CONFIG.metrics.temp) : { level: "ok", text: "", state: "ideal" };
-  const hInfo = hasH ? check(last.hum, CONFIG.metrics.hum) : { level: "ok", text: "", state: "ideal" };
+  const tInfo = hasT ? check(last.temp, CONFIG.metrics.temp) : { level: "ok", text: "Ideal", state: "ideal" };
+  const hInfo = hasH ? check(last.hum, CONFIG.metrics.hum) : { level: "ok", text: "Ideal", state: "ideal" };
 
   const tags = [];
-  if (tInfo.state === "high") tags.push("Suhu tinggi");
-  if (tInfo.state === "low")  tags.push("Suhu rendah");
-  if (hInfo.state === "high") tags.push("RH tinggi");
-  if (hInfo.state === "low")  tags.push("RH rendah");
+  if (tInfo.state !== "ideal") tags.push(`Suhu ${tInfo.text.toLowerCase()}`);
+  if (hInfo.state !== "ideal") tags.push(`RH ${hInfo.text.toLowerCase()}`);
 
   const label = tags.length ? tags.join(" · ") : "Normal";
 
@@ -803,8 +807,7 @@ async function load(full) {
 // ---------- export excel ----------
 function statusLabel(val, key) {
   if (typeof val !== "number") return "–";
-  const res = check(val, CONFIG.metrics[key]);
-  return res.level === "ok" ? "Ideal" : res.text;
+  return check(val, CONFIG.metrics[key]).text;
 }
 
 function downloadExcel() {
@@ -935,7 +938,7 @@ function tempAdvice(tState) {
   if (tState === "high") {
     return "Tingkatkan pertukaran udara melalui ventilasi alami dan periksa kemungkinan peningkatan panas akibat paparan matahari.";
   }
-  return "Suhu berada dalam rentang acuan. Pertahankan kondisi lingkungan.";
+  return "Suhu berada dalam rentang acuan (17–21 °C). Pertahankan kondisi lingkungan.";
 }
 
 function humAdvice(hState) {
@@ -945,12 +948,14 @@ function humAdvice(hState) {
   if (hState === "high") {
     return "Tingkatkan sirkulasi udara dan periksa kemungkinan kondensasi atau kelembapan berlebih pada area tanaman.";
   }
-  return "Kelembapan berada dalam rentang acuan. Pertahankan kondisi lingkungan.";
+  return "Kelembapan berada dalam rentang acuan (70–80%). Pertahankan kondisi lingkungan.";
 }
 
-function comboAdvice(tState, hState) {
-  const tLabel = tState === "high" ? "Tinggi" : tState === "low" ? "Rendah" : "Ideal";
-  const hLabel = hState === "high" ? "Tinggi" : hState === "low" ? "Rendah" : "Ideal";
+function comboAdvice(tInfo, hInfo) {
+  const tLabel = tInfo.text;
+  const hLabel = hInfo.text;
+  const tState = tInfo.state;
+  const hState = hInfo.state;
 
   let text = "Pertahankan kondisi lingkungan.";
   if (tState === "high" && hState === "low") {
@@ -999,19 +1004,19 @@ function renderRecommendations() {
 
     tempLines.push(`
       <div class="rec-item-line">
-        <b>${b.name} — ${tStr} (${an.tInfo.state === "ideal" ? "18–22 °C" : an.tInfo.text})</b>
+        <b>${b.name} — ${tStr} (${an.tInfo.state === "ideal" ? "Ideal 17–21 °C" : an.tInfo.text})</b>
         <span>${tempAdvice(an.tInfo.state)}</span>
       </div>
     `);
 
     humLines.push(`
       <div class="rec-item-line">
-        <b>${b.name} — ${hStr} (${an.hInfo.state === "ideal" ? "70–85%" : an.hInfo.text})</b>
+        <b>${b.name} — ${hStr} (${an.hInfo.state === "ideal" ? "Ideal 70–80%" : an.hInfo.text})</b>
         <span>${humAdvice(an.hInfo.state)}</span>
       </div>
     `);
 
-    const combo = comboAdvice(an.tInfo.state, an.hInfo.state);
+    const combo = comboAdvice(an.tInfo, an.hInfo);
     comboLines.push(`
       <div class="rec-item-line">
         <b>${b.name} — Suhu: ${combo.tLabel} · RH: ${combo.hLabel}</b>
@@ -1042,11 +1047,11 @@ function renderRecommendations() {
   recEl.innerHTML = `
     <div class="rec-split">
       <div class="rec-box">
-        <h3>Suhu Udara (Ideal 18–22 °C)</h3>
+        <h3>Suhu Udara (Ideal 17–21 °C)</h3>
         ${tempLines.join("")}
       </div>
       <div class="rec-box">
-        <h3>Kelembapan Udara (Ideal 70–85%)</h3>
+        <h3>Kelembapan Udara (Ideal 70–80%)</h3>
         ${humLines.join("")}
       </div>
     </div>
@@ -1140,7 +1145,7 @@ function renderOverallAnalysis() {
     <div class="overall-box">
       <h3>Rata-rata Suhu dan Kelembapan</h3>
       <div class="overall-big">T<sub>avg</sub> = ${tAvgStr} · RH<sub>avg</sub> = ${hAvgStr}</div>
-      <div class="overall-sub">Rentang ${state.rangeH} jam terakhir · Ideal: 18–22 °C &amp; 70–85%</div>
+      <div class="overall-sub">Rentang ${state.rangeH} jam terakhir · Ideal: 17–21 °C &amp; 70–80%</div>
     </div>
     <div class="overall-box">
       <h3>Suhu Tertinggi dan Terendah</h3>
@@ -1181,10 +1186,10 @@ function renderBoards() {
 
     const detailParts = [];
     if (an.active && typeof last.temp === "number") {
-      detailParts.push(`Suhu: ${fmt(last.temp, "temp")} °C (${an.tInfo.state === "ideal" ? "Ideal 18–22 °C" : an.tInfo.text})`);
+      detailParts.push(`Suhu: ${fmt(last.temp, "temp")} °C (${an.tInfo.state === "ideal" ? "Ideal 17–21 °C" : an.tInfo.text})`);
     }
     if (an.active && typeof last.hum === "number") {
-      detailParts.push(`RH: ${fmt(last.hum, "hum")}% (${an.hInfo.state === "ideal" ? "Ideal 70–85%" : an.hInfo.text})`);
+      detailParts.push(`RH: ${fmt(last.hum, "hum")}% (${an.hInfo.state === "ideal" ? "Ideal 70–80%" : an.hInfo.text})`);
     }
 
     const insideStatusBox = an.active
@@ -1242,7 +1247,7 @@ function renderBanner() {
   });
   let text, dot;
   if (!any) { text = "Belum ada data masuk."; dot = ""; }
-  else if (!issues.length && !offline.length) { text = "Semua titik aktif dalam kondisi normal (Suhu 18–22 °C · RH 70–85%)."; dot = "ok"; }
+  else if (!issues.length && !offline.length) { text = "Semua titik aktif dalam kondisi normal (Suhu 17–21 °C · RH 70–80%)."; dot = "ok"; }
   else {
     const parts = [];
     if (issues.length) parts.push(issues.join(" · "));
