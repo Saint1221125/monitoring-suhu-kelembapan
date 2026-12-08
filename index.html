@@ -185,7 +185,7 @@
   .g-sub.bad { color: var(--bad); font-weight: 600; }
 
   /* ---------- rekomendasi & keseluruhan ---------- */
-  .analysis-wrap { display: grid; gap: 16px; margin-bottom: 40px; }
+  .analysis-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 40px; }
   .analysis-wrap > section { scroll-margin-top: 16px; }
   .section-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 16px 20px 0; }
   .section-bar h2, .section-head h2 { color: var(--brand-2); margin: 0; font-size: 1.02rem; font-weight: 600; letter-spacing: -.01em; }
@@ -224,8 +224,30 @@
   .section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; scroll-margin-top: 16px; }
   .history-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
   .range-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .seg { display: inline-flex; align-items: stretch; gap: 4px; }
-  .seg button { min-width: 34px; padding: 5px 10px; }
+  .history-tools, .range-wrap { min-width: 0; max-width: 100%; }
+  .hour-pick{ display: inline-flex; align-items: stretch; gap: 4px; }
+  .hour-step { min-width: 34px; }
+  .hour-drop { position: relative; display: flex; }
+  .hour-toggle { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 96px; font-weight: 700; }
+  .hour-toggle svg { width: 14px; height: 14px; }
+  .wheel-pop { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); z-index: 15; width: 100%; min-width: 170px; padding: 8px; background: var(--card); border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: 0 10px 28px rgba(23, 42, 26, .18); }
+  .wheel-pop[hidden] { display: none; }
+  .wheel { position: relative; height: 220px; }
+  .wheel-band { position: absolute; left: 0; right: 0; top: 88px; height: 44px; display: flex; align-items: center; justify-content: flex-end; padding-right: 22px; border-radius: var(--radius-s); background: var(--soft); font-weight: 700; color: var(--brand-2); }
+  .hours { position: relative; height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 88px 0; perspective: 500px; touch-action: pan-y; cursor: grab;
+    -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent);
+    mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); }
+  .hours::-webkit-scrollbar { display: none; }
+  .hours button { display: block; width: 100%; height: 44px; min-height: 44px; padding: 0 20px 0 0; border: 0; background: transparent; font-size: 1.25rem; font-weight: 500; color: var(--muted); text-align: center; scroll-snap-align: center; }
+  .hours button:hover, .hours button:active { background: transparent; }
+  .hours button.active { color: var(--brand-2); font-weight: 700; }
+  .hours button:focus-visible { outline-offset: -3px; }
+  .wheel-done { width: 100%; margin-top: 8px; font-weight: 700; }
+  .chart-points { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chart-points button { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+  .chart-points button.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .chart-points i { width: 10px; height: 10px; border-radius: 50%; }
+  .chart-points button.active i { box-shadow: 0 0 0 2px #fff; }
   .btn-excel { display: inline-flex; align-items: center; justify-content: center; gap: 7px; background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
   .btn-excel:hover, .btn-excel:active { background: var(--brand-2); border-color: var(--brand-2); }
 
@@ -233,11 +255,7 @@
   .chart-card { padding: 16px 18px 12px; }
   .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
   .card-title { color: var(--brand-2); font-weight: 600; display: flex; align-items: center; gap: 7px; }
-  .legend { display: flex; gap: 4px; flex-wrap: wrap; }
-  .legend button { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 8px; border-color: transparent; background: transparent; font-size: .76rem; color: var(--muted); }
-  .legend button:hover { background: var(--hover); color: var(--text); }
-  .legend button.active { background: var(--soft); border-color: var(--line-strong); color: var(--text); font-weight: 600; }
-  .legend i, .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
   .chart { position: relative; }
   .chart svg { display: block; width: 100%; }
   .axis { font-size: 10.5px; fill: var(--muted); }
@@ -302,14 +320,17 @@
     .analysis-body { padding: 12px 14px 16px; }
     .board, .chart-card { padding-left: 14px; padding-right: 14px; }
     .gauges { gap: 6px; }
-    .range-wrap, .history-tools .btn-excel { width: 100%; }
-    .section-head .history-tools { width: 100%; }
+    .range-wrap, .history-tools .btn-excel, .hour-pick { width: 100%; }
+    .chart-points button { flex: 1 1 auto; justify-content: center; }
+    .history-tools { width: 100%; }
+    .hour-drop { flex: 1; }
+    .hour-toggle { width: 100%; justify-content: center; }
+    .hour-step { min-width: 44px; }
     input[type="date"] { flex: 1 1 140px; min-width: 0; }
     .chart-card .card-head { flex-direction: column; align-items: flex-start; }
   }
   @media (max-width: 899px), (pointer: coarse) {
     button, select, input[type="date"] { min-height: 44px; }
-    .seg button { min-width: 44px; }
   }
 </style>
 </head>
@@ -385,10 +406,19 @@
           <div class="history-tools">
             <span id="overall-active-count">0 titik aktif</span>
             <div class="range-wrap">
-              <div class="seg" id="overall-range">
-                <button type="button" id="overall-range-dec" title="Kurangi 1 jam" aria-label="Kurangi 1 jam">−</button>
-                <select id="overall-range-select" aria-label="Pilih rentang waktu 1 sampai 24 jam"></select>
-                <button type="button" id="overall-range-inc" title="Tambah 1 jam" aria-label="Tambah 1 jam">+</button>
+              <div class="hour-pick">
+                <button type="button" class="hour-step" data-step="-1" aria-label="Kurangi 1 jam">−</button>
+                <div class="hour-drop">
+                  <button type="button" class="hour-toggle" aria-expanded="false" aria-label="Pilih rentang jam"><span class="hour-now"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                  <div class="wheel-pop" hidden>
+                    <div class="wheel">
+                      <div class="wheel-band" aria-hidden="true">jam</div>
+                      <div class="hours" role="group" aria-label="Rentang waktu 1 sampai 24 jam"></div>
+                    </div>
+                    <button type="button" class="wheel-done">Selesai</button>
+                  </div>
+                </div>
+                <button type="button" class="hour-step" data-step="1" aria-label="Tambah 1 jam">+</button>
               </div>
             </div>
           </div>
@@ -406,11 +436,20 @@
       <div class="history-tools">
         <div class="range-wrap">
           <input type="date" id="date-select" aria-label="Pilih tanggal grafik">
-          <div class="seg" id="range">
-            <button type="button" id="range-dec" title="Kurangi 1 jam" aria-label="Kurangi 1 jam">−</button>
-            <select id="range-select" aria-label="Pilih rentang waktu 1 sampai 24 jam"></select>
-            <button type="button" id="range-inc" title="Tambah 1 jam" aria-label="Tambah 1 jam">+</button>
-          </div>
+          <div class="hour-pick">
+                <button type="button" class="hour-step" data-step="-1" aria-label="Kurangi 1 jam">−</button>
+                <div class="hour-drop">
+                  <button type="button" class="hour-toggle" aria-expanded="false" aria-label="Pilih rentang jam"><span class="hour-now"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                  <div class="wheel-pop" hidden>
+                    <div class="wheel">
+                      <div class="wheel-band" aria-hidden="true">jam</div>
+                      <div class="hours" role="group" aria-label="Rentang waktu 1 sampai 24 jam"></div>
+                    </div>
+                    <button type="button" class="wheel-done">Selesai</button>
+                  </div>
+                </div>
+                <button type="button" class="hour-step" data-step="1" aria-label="Tambah 1 jam">+</button>
+              </div>
         </div>
         <button id="btn-excel" class="btn-excel" type="button" title="Unduh data grafik ke file Excel (.xlsx)">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -422,6 +461,7 @@
         </button>
       </div>
     </div>
+    <div class="chart-points" id="chart-points" role="group" aria-label="Pilih titik pada grafik"></div>
     <div class="charts" id="charts"></div>
   </main>
 </div>
@@ -504,6 +544,7 @@ const state = {
   selectedDate: ymd(Date.now()),
   loadedSpanMs: 0,
   focus: null,
+  chartPoint: null,
   metricFilter: null,
 };
 CONFIG.boards.forEach(b => state.rows[b.id] = []);
@@ -529,35 +570,107 @@ function getWindowBounds(now = Date.now()) {
   return { t0: t1 - state.rangeH * 3600e3, t1, dateStr: chosenStr };
 }
 
+const ROW = 44;   // tinggi satu baris roda, samakan dengan CSS
+const hourAt = list => Math.min(24, Math.max(1, Math.round(list.scrollTop / ROW) + 1));
+
+// miringkan angka sesuai jaraknya dari tengah, seperti roda
+function paintWheel(list) {
+  const mid = list.scrollTop / ROW;
+  list.querySelectorAll("button").forEach((btn, i) => {
+    const d = Math.max(-3, Math.min(3, i - mid));
+    btn.style.transform = `rotateX(${(-d * 22).toFixed(1)}deg)`;
+    btn.classList.toggle("active", Math.round(mid) === i);
+  });
+}
+
+function scrollToHour(list, h, smooth) {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  list.scrollTo({ top: (h - 1) * ROW, behavior: smooth && !calm ? "smooth" : "auto" });
+}
+
 function initRangeControl() {
-  const optionsHtml = Array.from({ length: 24 }, (_, i) => {
-    const h = i + 1;
-    return `<option value="${h}"${h === state.rangeH ? " selected" : ""}>${h} jam</option>`;
-  }).join("");
-  $("range-select").innerHTML = optionsHtml;
-  $("overall-range-select").innerHTML = optionsHtml;
-  syncRangeButtons();
+  const html = Array.from({ length: 24 }, (_, i) => `<button type="button" data-h="${i + 1}">${i + 1}</button>`).join("");
+  document.querySelectorAll(".hour-pick").forEach(pick => {
+    const pop = pick.querySelector(".wheel-pop"), list = pick.querySelector(".hours"), toggle = pick.querySelector(".hour-toggle");
+    list.innerHTML = html;
+
+    let settle;
+    list.addEventListener("scroll", () => {
+      paintWheel(list);
+      clearTimeout(settle);
+      // nilai dipakai setelah rodanya berhenti
+      settle = setTimeout(() => { if (!pop.hidden) setRange(hourAt(list)); }, 180);
+    });
+    // satu klik roda mouse = satu angka; tanpa ini sekali putar loncat ~3 angka
+    let turned = 0;
+    list.addEventListener("wheel", e => {
+      e.preventDefault();
+      const dy = e.deltaMode ? e.deltaY * ROW : e.deltaY;
+      turned += Math.max(-60, Math.min(60, dy));
+      const steps = Math.trunc(turned / 60);
+      if (!steps) return;
+      turned -= steps * 60;
+      scrollToHour(list, Math.min(24, Math.max(1, hourAt(list) + steps)), false);
+    }, { passive: false });
+    list.addEventListener("keydown", e => {
+      const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      scrollToHour(list, hourAt(list) + step, false);
+    });
+
+    pick.addEventListener("click", e => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      if (btn === toggle) {
+        const open = pop.hidden;
+        closeHours();
+        if (!open) return;
+        pop.hidden = false;
+        toggle.setAttribute("aria-expanded", "true");
+        scrollToHour(list, state.rangeH, false);
+        paintWheel(list);
+      } else if (btn.classList.contains("wheel-done")) {
+        closeHours();
+        toggle.focus({ preventScroll: true });
+      } else if (btn.dataset.h) {
+        scrollToHour(list, Number(btn.dataset.h), true);
+      } else if (btn.dataset.step) {
+        closeHours();
+        setRange(state.rangeH + Number(btn.dataset.step));
+      }
+    });
+  });
+  document.addEventListener("click", e => { if (!e.target.closest(".hour-pick")) closeHours(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeHours(); });
+  syncRange();
 }
 
-function syncRangeButtons() {
-  $("range-select").value = String(state.rangeH);
-  $("overall-range-select").value = String(state.rangeH);
-  $("range-dec").disabled = state.rangeH <= 1;
-  $("range-inc").disabled = state.rangeH >= 24;
-  $("overall-range-dec").disabled = state.rangeH <= 1;
-  $("overall-range-inc").disabled = state.rangeH >= 24;
+function closeHours() {
+  document.querySelectorAll(".hour-pick").forEach(pick => {
+    const pop = pick.querySelector(".wheel-pop");
+    if (pop.hidden) return;
+    const h = hourAt(pick.querySelector(".hours"));
+    pop.hidden = true;
+    pick.querySelector(".hour-toggle").setAttribute("aria-expanded", "false");
+    setRange(h);
+  });
 }
-
+function syncRange() {
+  document.querySelectorAll(".hour-now").forEach(el => el.textContent = state.rangeH + " jam");
+  document.querySelectorAll(".hour-step").forEach(btn => {
+    btn.disabled = state.rangeH + Number(btn.dataset.step) < 1 || state.rangeH + Number(btn.dataset.step) > 24;
+  });
+}
 function setRange(h) {
   const next = Math.min(24, Math.max(1, h));
   if (next === state.rangeH) return;
   state.rangeH = next;
-  syncRangeButtons();
+  syncRange();
   renderOverallAnalysis();
   ensureDataForWindow();
   renderCharts();
 }
-
 function setDate(dateStr) {
   const todayStr = ymd(Date.now());
   state.selectedDate = dateStr && dateStr <= todayStr ? dateStr : todayStr;
@@ -732,7 +845,7 @@ function loadXlsx() {
 
 async function downloadExcel() {
   const { t0, t1, dateStr } = getWindowBounds(Date.now());
-  const targetBoards = state.focus ? CONFIG.boards.filter(b => b.id === state.focus) : CONFIG.boards;
+  const targetBoards = chartBoards();
 
   const detailRows = [];
   const summaryRows = [];
@@ -780,7 +893,7 @@ async function downloadExcel() {
 
   detailRows.sort((a, b) => a._ts - b._ts);
   const cleanDetails = detailRows.map(({ _ts, ...rest }) => rest);
-  const scope = state.focus ? targetBoards[0].name.replace(/\s+/g, "_") : "Semua_Titik";
+  const scope = state.chartPoint ? targetBoards[0].name.replace(/\s+/g, "_") : "Semua_Titik";
   const baseName = `Greenhouse_Kentang_${scope}_${dateStr}_${state.rangeH}jam`;
 
   $("btn-excel").disabled = true;
@@ -1075,23 +1188,19 @@ function niceTicks(min, max, n) {
 }
 
 function visibleKeys() { return state.metricFilter ? [state.metricFilter] : KEYS; }
-function visibleBoards() { return state.focus ? CONFIG.boards.filter(b => b.id === state.focus) : CONFIG.boards; }
+function chartBoards() { return state.chartPoint ? CONFIG.boards.filter(b => b.id === state.chartPoint) : CONFIG.boards; }
 
 function buildChartShells() {
-  const shownBoards = visibleBoards();
-  const legend = shownBoards.map(b => {
-    const idx = CONFIG.boards.findIndex(item => item.id === b.id);
-    return `<button type="button" data-id="${b.id}" title="Klik untuk memilih/melepas ${boardFullLabel(b)}"><i style="background:${COLORS[idx % COLORS.length]}"></i>${boardFullLabel(b)}</button>`;
-  }).join("");
+  const shownBoards = chartBoards();
+  const chip = (id, label, color) => `<button type="button" data-point="${id}" class="${(state.chartPoint || "") === id ? "active" : ""}" aria-pressed="${(state.chartPoint || "") === id}">${color ? `<i style="background:${color}"></i>` : ""}${label}</button>`;
+  $("chart-points").innerHTML = chip("", "Semua titik") + CONFIG.boards.map((b, i) => chip(b.id, b.name, COLORS[i % COLORS.length])).join("");
 
-  $("grafik-title").textContent = state.focus ? `Grafik — ${boardFullLabel(shownBoards[0])}` : "Grafik";
-
+  $("grafik-title").textContent = state.chartPoint ? `Grafik — ${boardFullLabel(shownBoards[0])}` : "Grafik";
   $("charts").innerHTML = visibleKeys().map(k => {
     const c = CONFIG.metrics[k];
     return `<section class="card chart-card" id="chart-card-${k}">
       <div class="card-head">
         <span class="card-title">${ICONS[k]}<span>${c.label} (${c.unit})</span></span>
-        <span class="legend">${legend}</span>
       </div>
       <div class="chart" id="chart-${k}"></div>
     </section>`;
@@ -1108,7 +1217,7 @@ function renderChart(key) {
   const { t0, t1, dateStr } = getWindowBounds(Date.now());
   const GAP = CONFIG.offlineAfterMs;
 
-  const series = visibleBoards().map(b => {
+  const series = chartBoards().map(b => {
     const idx = CONFIG.boards.findIndex(item => item.id === b.id);
     return {
       b,
@@ -1217,17 +1326,11 @@ function renderChart(key) {
 function renderCharts() {
   buildChartShells();
   visibleKeys().forEach(renderChart);
-  syncLegend();
-}
-
-function syncLegend() {
-  document.querySelectorAll(".legend button[data-id]").forEach(btn => {
-    btn.classList.toggle("active", state.focus === btn.getAttribute("data-id"));
-  });
 }
 
 function selectBoard(id, scrollToTarget = false) {
   state.focus = state.focus === id ? null : id;
+  state.chartPoint = state.focus;
   renderSide(); renderBoards(); renderRecommendations(); renderOverallAnalysis(); renderCharts();
   if (scrollToTarget) $("boards").scrollIntoView({ block: "start" });
 }
@@ -1255,11 +1358,15 @@ $("side-list").addEventListener("click", e => {
 });
 $("btn-reset-focus").addEventListener("click", () => {
   state.focus = null;
+  state.chartPoint = null;
   renderSide(); renderBoards(); renderRecommendations(); renderOverallAnalysis(); renderCharts();
 });
-$("charts").addEventListener("click", e => {
-  const btn = e.target.closest(".legend button[data-id]");
-  if (btn) selectBoard(btn.getAttribute("data-id"), false);
+$("chart-points").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-point]");
+  if (!btn) return;
+  state.chartPoint = btn.dataset.point || null;
+  renderCharts();
+  document.querySelector(`#chart-points button[data-point="${state.chartPoint || ""}"]`).focus({ preventScroll: true });
 });
 $("side-metrics").addEventListener("click", e => {
   const btn = e.target.closest("button[data-key]");
@@ -1275,12 +1382,6 @@ $("btn-excel").addEventListener("click", downloadExcel);
 $("btn-notif").addEventListener("click", toggleNotif);
 syncNotifButton();
 $("date-select").addEventListener("change", e => setDate(e.target.value));
-$("range-dec").addEventListener("click", () => setRange(state.rangeH - 1));
-$("range-inc").addEventListener("click", () => setRange(state.rangeH + 1));
-$("range-select").addEventListener("change", e => setRange(Number(e.target.value)));
-$("overall-range-dec").addEventListener("click", () => setRange(state.rangeH - 1));
-$("overall-range-inc").addEventListener("click", () => setRange(state.rangeH + 1));
-$("overall-range-select").addEventListener("change", e => setRange(Number(e.target.value)));
 
 let resizeTimer;
 window.addEventListener("resize", () => {
