@@ -485,7 +485,7 @@ const CONFIG = {
   pollMs: 30 * 1000,
   sendIntervalMin: 1,
   offlineAfterMs: 5 * 60 * 1000,
-  maxHistoryDays: 7,
+  maxHistoryDays: 60,
 
   metrics: {
     temp: {
@@ -543,6 +543,7 @@ const state = {
   rangeH: 6,
   selectedDate: ymd(Date.now()),
   loadedSpanMs: 0,
+  loadedDays: new Set(),
   focus: null,
   chartPoint: null,
   metricFilter: null,
@@ -730,8 +731,8 @@ function analyzePoint(last, online) {
 }
 
 // ---------- data ----------
-async function fetchRows(id, limit) {
-  const q = `orderBy=${encodeURIComponent('"$key"')}&limitToLast=${limit}`;
+async function fetchRows(id, filter) {
+  const q = `orderBy=${encodeURIComponent('"$key"')}&${filter}`;
   const res = await fetch(`${CONFIG.dbUrl}/boards/${id}.json?${q}`);
   if (!res.ok) throw new Error(`${id}: HTTP ${res.status}`);
   const data = await res.json();
@@ -746,8 +747,7 @@ function merge(id, incoming) {
 }
 
 function neededSpanMs() {
-  const { t0 } = getWindowBounds(Date.now());
-  return Math.max(state.rangeH * 3600e3, Date.now() - t0 + 3600e3);
+  return (state.rangeH + 1) * 3600e3;
 }
 
 async function load(forceDeep = false) {
@@ -757,7 +757,7 @@ async function load(forceDeep = false) {
     ? Math.min(5000, Math.ceil(spanMs / 60000 / CONFIG.sendIntervalMin) + 30)
     : 8;
 
-  const res = await Promise.allSettled(CONFIG.boards.map(b => fetchRows(b.id, limit)));
+  const res = await Promise.allSettled(CONFIG.boards.map(b => fetchRows(b.id, `limitToLast=${limit}`)));
   const errs = [];
   res.forEach((r, i) => {
     if (r.status === "fulfilled") merge(CONFIG.boards[i].id, r.value);
@@ -821,8 +821,29 @@ async function toggleNotif() {
   checkAlerts();
 }
 
+// 8 huruf pertama key Firebase adalah waktu simpan, jadi data bisa diambil per tanggal
+const KEY_CHARS = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+function keyAt(t) {
+  let k = "";
+  for (let i = 0; i < 8; i++) { k = KEY_CHARS[t % 64] + k; t = Math.floor(t / 64); }
+  return k;
+}
+
+async function loadPastDay() {
+  const { t1, dateStr } = getWindowBounds(Date.now());
+  if (dateStr === ymd(Date.now()) || state.loadedDays.has(dateStr)) return;
+  const str = v => encodeURIComponent(JSON.stringify(v));
+  const filter = `startAt=${str(keyAt(t1 - 25 * 3600e3))}&endAt=${str(keyAt(t1 + 3600e3))}`;
+  const res = await Promise.allSettled(CONFIG.boards.map(b => fetchRows(b.id, filter)));
+  res.forEach((r, i) => { if (r.status === "fulfilled") merge(CONFIG.boards[i].id, r.value); });
+  if (res.every(r => r.status === "fulfilled")) state.loadedDays.add(dateStr);
+  else $("error").textContent = "Gagal memuat data tanggal " + dateStr;
+  render();
+}
+
 function ensureDataForWindow() {
   if (neededSpanMs() > state.loadedSpanMs) load(true);
+  loadPastDay();
 }
 
 // ---------- export excel ----------
